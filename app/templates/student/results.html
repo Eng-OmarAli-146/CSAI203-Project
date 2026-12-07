@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}My Results{% endblock %}
+{% block content %}
+<h3 class="mb-3">My Results</h3>
+{% if rows %}
+<table class="table table-striped align-middle">
+  <thead><tr><th>Quiz</th><th>Course</th><th>Submitted</th><th>Status</th><th>Score</th><th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  {% set a = row.attempt %}
+  <tr>
+    <td>{{ a.quiz.title }}</td><td>{{ a.quiz.course.title }}</td>
+    <td>{{ a.submitted_at.strftime('%Y-%m-%d %H:%M') if a.submitted_at else '-' }}</td>
+    <td><span class="badge {{ 'bg-success' if a.status == 'SUBMITTED' else ('bg-info text-dark' if a.status == 'AUTO_SUBMITTED' else 'bg-secondary') }}">{{ a.status }}</span></td>
+    <td>{% if row.visible %}{{ a.score }} / {{ a.quiz.total_points }} ({{ '%.0f'|format(percent(a)) }}%){% else %}<span class="text-muted">Hidden until the Admin releases it</span>{% endif %}</td>
+    <td>{% if row.visible %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('result_bp.detail', attempt_id=a.attempt_id) }}">Details</a>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<div class="alert alert-info">You have no results yet.</div>{% endif %}
+{% endblock %}

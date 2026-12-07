@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<h3>{{ attempt.quiz.title }}</h3>
+{% if rows is none %}
+<div class="alert alert-warning">This result is hidden until the Admin releases it.</div>
+{% else %}
+<p class="lead">Score: <strong>{{ attempt.score }} / {{ attempt.quiz.total_points }}</strong> ({{ '%.0f'|format(percent(attempt)) }}%)
+  <span class="badge bg-secondary">{{ attempt.status }}</span></p>
+{% for r in rows %}
+<div class="card mb-2"><div class="card-body">
+  <div class="d-flex justify-content-between"><strong>{{ loop.index }}. {{ r.question }}</strong><span>{{ r.points }} pts</span></div>
+  <div>Your answer: {% if r.chosen %}<span class="{{ 'text-success' if r.is_correct else 'text-danger' }}">{{ r.chosen }} {{ '(correct)' if r.is_correct else '(wrong)' }}</span>{% else %}<span class="text-muted">not answered</span>{% endif %}</div>
+  {% if not r.is_correct %}<div>Correct answer: <strong>{{ r.correct }}</strong></div>{% endif %}
+</div></div>
+{% endfor %}
+{% endif %}
+<a class="btn btn-secondary mt-2" href="{{ url_for('result_bp.index') }}">Back to results</a>
+{% endblock %}

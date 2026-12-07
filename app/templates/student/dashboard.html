@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, stat_tile, course_card %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero fade-up">
+  <div>
+    <h2>Welcome, {{ current_user.name }}</h2>
+    <p>Ready to learn something new today? Pick up where you stopped.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-light btn-sm" href="{{ url_for('student_bp.courses_list') }}"><i class="bi bi-journal-richtext"></i> My courses</a>
+      <a class="btn btn-outline-light btn-sm" href="{{ url_for('quiz_bp.index') }}"><i class="bi bi-lightning-charge-fill"></i> Take a quiz</a>
+    </div>
+  </div>
+  <i class="bi bi-rocket-takeoff hero-art d-none d-md-block"></i>
+</section>
+
+<div class="row g-3">
+  <div class="col-6 col-xl-3">{{ stat_tile(url_for('student_bp.courses_list'), 'grad-blue', 'journal-richtext', stats.courses, 'Courses', '', 0) }}</div>
+  <div class="col-6 col-xl-3">{{ stat_tile(url_for('quiz_bp.index'), 'grad-purple', 'lightning-charge-fill', stats.open_quizzes, 'Quizzes to take', '', 1) }}</div>
+  <div class="col-6 col-xl-3">{{ stat_tile(url_for('result_bp.index'), 'grad-green', 'check2-circle', stats.completed, 'Quizzes completed', '', 2) }}</div>
+  <div class="col-6 col-xl-3">{{ stat_tile(url_for('result_bp.index'), 'grad-orange', 'graph-up-arrow', stats.average if stats.average is not none else '-', 'Average score', '%' if stats.average is not none else '', 3) }}</div>
+</div>
+
+<div class="section-title">
+  <h5><i class="bi bi-journal-richtext"></i> Available Courses</h5>
+  <a href="{{ url_for('student_bp.courses_list') }}">View all</a>
+</div>
+{% if courses %}
+<div class="row g-3">
+  {% for c in courses[:3] %}<div class="col-md-6 col-xl-4">{{ course_card(c, loop.index0) }}</div>{% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No courses are available right now.</div>
+{% endif %}
+
+<div class="row g-3 mt-2">
+  <div class="col-lg-7">
+    <div class="card h-100 fade-up" style="--i: 2"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0"><i class="bi bi-lightning-charge-fill text-warning"></i> Upcoming Quizzes</h5>
+        <a href="{{ url_for('quiz_bp.index') }}">All quizzes</a>
+      </div>
+      {% for row in quiz_rows %}
+      <div class="item-row">
+        <div class="item-icon grad-purple"><i class="bi bi-patch-question"></i></div>
+        <div class="flex-grow-1">
+          <div class="fw-medium">{{ row.quiz.title }}</div>
+          <small class="text-muted">{{ row.quiz.course.title }}</small>
+          <div class="mt-1">
+            <span class="chip"><i class="bi bi-clock"></i> {{ row.quiz.time_limit_min }} min</span>
+            {% if row.on_hold %}<span class="chip warn"><i class="bi bi-pause-circle"></i> On hold &middot; {{ '%02d:%02d'|format(row.remaining // 60, row.remaining % 60) }} left</span>{% endif %}
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('attempt_bp.start', quiz_id=row.quiz.quiz_id) }}">{{ csrf() }}
+          <button class="btn btn-sm {{ 'btn-warning' if row.running else 'btn-success' }}">
+            <i class="bi bi-{{ 'play-circle' if row.running else 'play-fill' }}"></i> {{ 'Resume' if row.running else 'Start Quiz' }}</button>
+        </form>
+      </div>
+      {% else %}<p class="text-muted mb-0 py-3">No quizzes to take right now.</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100 fade-up" style="--i: 3"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0"><i class="bi bi-bell-fill text-primary"></i> Announcements</h5>
+        <a href="{{ url_for('announcement_bp.index') }}">Read all</a>
+      </div>
+      {% for a in announcements %}
+      <div class="item-row">
+        <div class="item-icon grad-pink"><i class="bi bi-megaphone"></i></div>
+        <div>
+          <div class="fw-medium">{{ a.title }}</div>
+          <small class="text-muted">{{ a.published_at.strftime('%Y-%m-%d') }}</small>
+          <div class="small">{{ a.message|truncate(70) }}</div>
+        </div>
+      </div>
+      {% else %}<p class="text-muted mb-0 py-3">No announcements.</p>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}
