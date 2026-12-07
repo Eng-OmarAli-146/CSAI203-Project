@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<h3>{{ course.title }}</h3>
+<p class="text-muted">{{ course.description }}</p>
+<div class="accordion" id="chapters">
+  {% for chapter in course.chapters %}
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#chapter{{ chapter.chapter_id }}">
+        {{ chapter.display_order }}. {{ chapter.title }}
+      </button>
+    </h2>
+    <div id="chapter{{ chapter.chapter_id }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}">
+      <div class="accordion-body">
+        {% for topic in chapter.topics %}
+        <div class="mb-3">
+          <a href="{{ url_for('student_bp.topic_view', topic_id=topic.topic_id) }}"><strong>{{ topic.title }}</strong></a>
+          {% for r in topic.resources %}
+          <div class="ms-3">
+            <span class="badge bg-dark">{{ r.resource_type }}</span>
+            <a href="{{ url_for('student_bp.resource_open', resource_id=r.resource_id) }}" target="_blank" rel="noopener noreferrer">{{ r.title }}</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No topics in this chapter yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-info">This course has no content yet.</div>
+  {% endfor %}
+</div>
+<a class="btn btn-secondary mt-3" href="{{ url_for('student_bp.courses_list') }}">Back to courses</a>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ topic.title }}{% endblock %}
+{% block content %}
+<p class="text-muted mb-1">{{ topic.chapter.course.title }} &rsaquo; {{ topic.chapter.title }}</p>
+<h3>{{ topic.title }}</h3>
+<div class="mb-4" style="white-space: pre-wrap;">{{ topic.content }}</div>
+{% if topic.resources %}
+<h5>Resources</h5>
+<ul>
+  {% for r in topic.resources %}
+  <li><span class="badge bg-dark">{{ r.resource_type }}</span>
+      <a href="{{ url_for('student_bp.resource_open', resource_id=r.resource_id) }}" target="_blank" rel="noopener noreferrer">{{ r.title }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+<a class="btn btn-secondary" href="{{ url_for('student_bp.course_view', course_id=topic.chapter.course_id) }}">Back to course</a>
+{% endblock %}

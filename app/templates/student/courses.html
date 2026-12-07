@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import course_card %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<h3>Courses</h3>
+{% if courses %}
+<div class="row g-3">
+  {% for c in courses %}<div class="col-md-6 col-xl-4">{{ course_card(c, loop.index0) }}</div>{% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No courses are available right now.</div>
+{% endif %}
+{% endblock %}
