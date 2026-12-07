@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import stat_tile %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<section class="hero fade-up">
+  <div>
+    <h2>Admin Dashboard</h2>
+    <p>Welcome, {{ current_user.name }}. Here is what is happening in your system.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-light btn-sm" href="{{ url_for('quiz_bp.quiz_new') }}"><i class="bi bi-plus-circle"></i> New quiz</a>
+      <a class="btn btn-outline-light btn-sm" href="{{ url_for('admin_bp.question_bank') }}"><i class="bi bi-patch-question"></i> Question bank</a>
+      <a class="btn btn-outline-light btn-sm" href="{{ url_for('announcement_bp.announcement_new') }}"><i class="bi bi-megaphone"></i> Announce</a>
+    </div>
+  </div>
+  <i class="bi bi-bar-chart-line-fill hero-art d-none d-md-block"></i>
+</section>
+
+<div class="row g-3">
+  <div class="col-6 col-xl-4">{{ stat_tile(url_for('admin_bp.users_list'), 'grad-blue', 'people', counts.students, 'Students', '', 0) }}</div>
+  <div class="col-6 col-xl-4">{{ stat_tile(url_for('admin_bp.courses_list'), 'grad-purple', 'journal-bookmark', counts.courses, 'Courses', '', 1) }}</div>
+  <div class="col-6 col-xl-4">{{ stat_tile(url_for('admin_bp.question_bank'), 'grad-pink', 'patch-question', counts.questions, 'Questions in the bank', '', 2) }}</div>
+  <div class="col-6 col-xl-4">{{ stat_tile(url_for('quiz_bp.index'), 'grad-orange', 'card-checklist', counts.quizzes, 'Quizzes', '', 3) }}</div>
+  <div class="col-6 col-xl-4">{{ stat_tile(url_for('result_bp.index'), 'grad-green', 'clipboard-data', counts.attempts, 'Attempts finished', '', 4) }}</div>
+  <div class="col-6 col-xl-4">{{ stat_tile(url_for('result_bp.index'), 'grad-teal', 'graph-up-arrow', counts.average if counts.average is not none else '-', 'Average score', '%' if counts.average is not none else '', 5) }}</div>
+</div>
+
+<div class="row g-3 mt-2">
+  <div class="col-lg-8">
+    <div class="card h-100 fade-up" style="--i: 3"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0"><i class="bi bi-clock-history text-primary"></i> Recent results</h5>
+        <a href="{{ url_for('result_bp.index') }}">All results</a>
+      </div>
+      {% for a in recent %}
+      <div class="item-row">
+        <div class="item-icon {{ 'grad-green' if percent(a) >= 50 else 'grad-orange' }}"><i class="bi bi-person-check"></i></div>
+        <div class="flex-grow-1">
+          <div class="fw-medium">{{ a.student.name }}</div>
+          <small class="text-muted">{{ a.quiz.title }} &middot; {{ a.submitted_at.strftime('%Y-%m-%d %H:%M') if a.submitted_at else '' }}</small>
+        </div>
+        <span class="chip {{ 'ok' if percent(a) >= 50 else 'warn' }}">{{ a.score }} / {{ a.quiz.total_points }} ({{ '%.0f'|format(percent(a)) }}%)</span>
+      </div>
+      {% else %}<p class="text-muted mb-0 py-3">No results yet.</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100 fade-up" style="--i: 4"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0"><i class="bi bi-pencil-square text-warning"></i> Drafts to publish</h5>
+      </div>
+      {% for q in drafts %}
+      <div class="item-row">
+        <div class="item-icon grad-purple"><i class="bi bi-card-checklist"></i></div>
+        <div class="flex-grow-1"><div class="fw-medium">{{ q.title }}</div><small class="text-muted">{{ q.course.title }}</small></div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('quiz_bp.quiz_edit', quiz_id=q.quiz_id) }}">Open</a>
+      </div>
+      {% else %}<p class="text-muted mb-0 py-3">No drafts. Everything is published.</p>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

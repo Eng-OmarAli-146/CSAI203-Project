@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<h3 class="mb-3">Results</h3>
+<h5>Quiz summary</h5>
+<table class="table table-sm table-striped align-middle">
+  <thead><tr><th>Quiz</th><th>Results shown</th><th>Attempts</th><th>Graded</th><th>Average</th><th>Best</th><th>Worst</th><th></th></tr></thead>
+  <tbody>
+  {% for s in stats %}
+  <tr>
+    <td>{{ s.quiz.title }}</td>
+    <td>{% if s.quiz.result_visibility == 'AFTER_SUBMISSION' %}After submission{% else %}<span class="badge bg-warning text-dark">Hidden until released</span>{% endif %}</td>
+    <td>{{ s.attempts }}</td><td>{{ s.graded }}</td>
+    <td>{{ '%.1f %%'|format(s.average) if s.average is not none else '-' }}</td>
+    <td>{{ '%.1f %%'|format(s.best) if s.best is not none else '-' }}</td>
+    <td>{{ '%.1f %%'|format(s.worst) if s.worst is not none else '-' }}</td>
+    <td>{% if s.quiz.result_visibility == 'ADMIN_RELEASE' %}
+      <form method="post" action="{{ url_for('result_bp.release', quiz_id=s.quiz.quiz_id) }}" onsubmit="return confirm('Show these results to the Students?')">{{ csrf() }}<button class="btn btn-sm btn-outline-success">Release results</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h5 class="mt-4">All attempts</h5>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <select class="form-select" name="quiz_id">
+      <option value="">All quizzes</option>
+      {% for q in quizzes %}<option value="{{ q.quiz_id }}" {% if quiz_id == q.quiz_id %}selected{% endif %}>{{ q.title }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+{% if attempts %}
+<table class="table table-striped align-middle">
+  <thead><tr><th>Student</th><th>Quiz</th><th>Status</th><th>Submitted</th><th>Score</th></tr></thead>
+  <tbody>
+  {% for a in attempts %}
+  <tr>
+    <td>{{ a.student.name }}</td><td>{{ a.quiz.title }}</td>
+    <td><span class="badge {{ 'bg-success' if a.status == 'SUBMITTED' else ('bg-info text-dark' if a.status == 'AUTO_SUBMITTED' else 'bg-secondary') }}">{{ a.status }}</span></td>
+    <td>{{ a.submitted_at.strftime('%Y-%m-%d %H:%M') if a.submitted_at else '-' }}</td>
+    <td>{{ a.score }} / {{ a.quiz.total_points }} ({{ '%.0f'|format(percent(a)) }}%)</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<div class="alert alert-info">No attempts yet.</div>{% endif %}
+{% endblock %}
