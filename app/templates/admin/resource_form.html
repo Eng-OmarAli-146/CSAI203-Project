@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block content %}
+<h3>{{ 'Edit' if resource else 'Add' }} Resource <small class="text-muted">({{ topic.title }})</small></h3>
+{% set current_type = values.get('resource_type', resource.resource_type if resource else 'URL') %}
+<form method="post" enctype="multipart/form-data" class="col-md-8">
+  {{ csrf() }}
+  <div class="mb-3">
+    <label class="form-label">Title</label>
+    <input class="form-control" name="title" maxlength="150" value="{{ values.get('title', resource.title if resource else '') }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Type</label>
+    <select class="form-select" name="resource_type">
+      <option value="URL" {% if current_type == 'URL' %}selected{% endif %}>URL (external link)</option>
+      <option value="PDF" {% if current_type == 'PDF' %}selected{% endif %}>PDF (upload a file)</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Link (for type URL)</label>
+    <input class="form-control" name="url" placeholder="https://..."
+           value="{{ values.get('url', resource.location if resource and resource.resource_type == 'URL' else '') }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">PDF file (for type PDF, 10 MB at most)</label>
+    <input class="form-control" name="file" type="file" accept=".pdf">
+    {% if resource and resource.resource_type == 'PDF' %}<div class="form-text">A PDF is already saved. Choose a new file only if you want to replace it.</div>{% endif %}
+  </div>
+  <button class="btn btn-primary">Save</button>
+  <a class="btn btn-secondary" href="{{ url_for('admin_bp.content_manage', course_id=topic.chapter.course_id) }}">Cancel</a>
+</form>
+{% endblock %}

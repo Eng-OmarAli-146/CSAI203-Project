@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Announcement{% endblock %}
+{% block content %}
+<h3>{{ 'Edit' if announcement else 'New' }} Announcement</h3>
+{% set st = values.get('status', announcement.status if announcement else 'PUBLISHED') %}
+<form method="post" class="col-md-8">
+  {{ csrf() }}
+  <div class="mb-3"><label class="form-label">Title</label>
+    <input class="form-control" name="title" maxlength="150" value="{{ values.get('title', announcement.title if announcement else '') }}" required></div>
+  <div class="mb-3"><label class="form-label">Message</label>
+    <textarea class="form-control" name="message" rows="5" required>{{ values.get('message', announcement.message if announcement else '') }}</textarea></div>
+  <div class="mb-3"><label class="form-label">Status</label>
+    <select class="form-select" name="status">
+      <option value="PUBLISHED" {% if st == 'PUBLISHED' %}selected{% endif %}>PUBLISHED (Students can read it)</option>
+      <option value="DRAFT" {% if st == 'DRAFT' %}selected{% endif %}>DRAFT (hidden)</option>
+    </select></div>
+  <button class="btn btn-primary">Save</button>
+  <a class="btn btn-secondary" href="{{ url_for('announcement_bp.index') }}">Cancel</a>
+</form>
+{% endblock %}
