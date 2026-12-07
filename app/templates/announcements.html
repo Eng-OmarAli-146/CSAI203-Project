@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Announcements</h3>
+  {% if current_user.role == 'ADMIN' %}<a class="btn btn-primary" href="{{ url_for('announcement_bp.announcement_new') }}">New Announcement</a>{% endif %}
+</div>
+{% for a in announcements %}
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between">
+      <h5 class="card-title">{{ a.title }}
+        {% if current_user.role == 'ADMIN' %}{% if a.status == 'PUBLISHED' %}<span class="badge bg-success">PUBLISHED</span>{% else %}<span class="badge bg-secondary">DRAFT</span>{% endif %}{% endif %}</h5>
+      <small class="text-muted">{{ a.published_at.strftime('%Y-%m-%d') if a.published_at else 'not published' }}{% if current_user.role == 'ADMIN' %} &middot; by {{ a.admin.name }}{% endif %}</small>
+    </div>
+    <p class="card-text" style="white-space: pre-wrap;">{{ a.message }}</p>
+    {% if current_user.role == 'ADMIN' %}
+    <div class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('announcement_bp.announcement_edit', announcement_id=a.announcement_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('announcement_bp.announcement_delete', announcement_id=a.announcement_id) }}" onsubmit="return confirm('Delete this announcement?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">There are no announcements.</div>
+{% endfor %}
+{% endblock %}
