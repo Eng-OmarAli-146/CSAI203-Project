@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Student Accounts</h3>
+  <a class="btn btn-primary" href="{{ url_for('admin_bp.user_new') }}">Add Student</a>
+</div>
+{% if students %}
+<table class="table table-striped align-middle">
+  <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for s in students %}
+  <tr>
+    <td>{{ s.name }}</td>
+    <td>{{ s.email }}</td>
+    <td>{% if s.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+    <td class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_bp.user_edit', user_id=s.user_id) }}">Edit</a>
+      {% if s.is_active %}
+      <form method="post" action="{{ url_for('admin_bp.user_deactivate', user_id=s.user_id) }}" onsubmit="return confirm('Deactivate this student?')">
+        {{ csrf() }}<button class="btn btn-sm btn-outline-danger">Deactivate</button></form>
+      {% else %}
+      <form method="post" action="{{ url_for('admin_bp.user_activate', user_id=s.user_id) }}">
+        {{ csrf() }}<button class="btn btn-sm btn-outline-success">Activate</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">There are no students yet.</div>
+{% endif %}
+{% endblock %}

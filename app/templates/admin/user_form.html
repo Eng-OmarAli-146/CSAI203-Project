@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}{{ 'Edit' if student else 'Add' }} Student{% endblock %}
+{% block content %}
+<h3>{{ 'Edit' if student else 'Add' }} Student</h3>
+<form method="post" class="col-md-6">
+  {{ csrf() }}
+  <div class="mb-3">
+    <label class="form-label">Full name</label>
+    <input class="form-control" name="name" value="{{ values.get('name', student.name if student else '') }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input class="form-control" name="email" value="{{ values.get('email', student.email if student else '') }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ 'New password (leave empty to keep the old one)' if student else 'Password (8 characters or more)' }}</label>
+    <input class="form-control" name="password" type="password" {% if not student %}required{% endif %}>
+  </div>
+  <button class="btn btn-primary">Save</button>
+  <a class="btn btn-secondary" href="{{ url_for('admin_bp.users_list') }}">Cancel</a>
+</form>
+{% endblock %}
