@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, flashes %}
+{% block title %}Login{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span>
+  <button class="nav-icon-btn auth-theme" id="theme-toggle" type="button" aria-label="Dark / light mode"></button>
+  <div class="auth-card fade-up">
+    <div class="auth-logo"><i class="bi bi-mortarboard-fill"></i></div>
+    <h4>Welcome back</h4>
+    <p class="sub">Log in to continue to Online Quiz &amp; LMS</p>
+    {{ flashes() }}
+    <form method="post">
+      {{ csrf() }}
+      <div class="mb-3">
+        <label class="form-label d-block">Log in as</label>
+        <div class="role-switch">
+          <div>
+            <input type="radio" class="btn-check" name="login_as" id="as-student" value="student" {% if login_as != 'admin' %}checked{% endif %}>
+            <label class="role-opt w-100" for="as-student"><i class="bi bi-mortarboard"></i>Student</label>
+          </div>
+          <div>
+            <input type="radio" class="btn-check" name="login_as" id="as-admin" value="admin" {% if login_as == 'admin' %}checked{% endif %}>
+            <label class="role-opt w-100" for="as-admin"><i class="bi bi-shield-lock"></i>Admin</label>
+          </div>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="email">Email</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input class="form-control" id="email" name="email" type="text" value="{{ email }}" placeholder="you@example.com" required>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input class="form-control" id="password" name="password" type="password" placeholder="Your password" required>
+          <button class="btn btn-outline-secondary" type="button" data-toggle-password="#password"><i class="bi bi-eye"></i></button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-lg w-100">Log in <i class="bi bi-arrow-right-short"></i></button>
+    </form>
+    <p class="text-center mt-4 mb-0">New here? <a href="{{ url_for('auth_bp.register') }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro flashes() %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  {% set icon = {'success': 'check-circle-fill', 'danger': 'exclamation-triangle-fill', 'warning': 'exclamation-circle-fill', 'info': 'info-circle-fill'}.get(category, 'info-circle-fill') %}
+  <div class="alert alert-{{ category }} d-flex align-items-center gap-2 flash-item" role="alert">
+    <i class="bi bi-{{ icon }}"></i><div>{{ message }}</div>
+  </div>
+  {% endfor %}
+{% endwith %}
+{% endmacro %}
+
+{% macro stat_tile(href, grad, icon, value, label, suffix='', delay=0) %}
+<a class="stat-tile {{ grad }} fade-up" style="--i: {{ delay }}" href="{{ href }}">
+  <div class="icon"><i class="bi bi-{{ icon }}"></i></div>
+  <div class="value">{% if value is number %}<span data-count="{{ value }}">{{ value }}</span>{{ suffix }}{% else %}{{ value }}{% endif %}</div>
+  <div class="label">{{ label }}</div>
+</a>
+{% endmacro %}
+
+{% macro course_card(course, i=0) %}
+{% set colors = ['blue', 'purple', 'pink', 'orange', 'green', 'teal'] %}
+{% set icons = ['journal-code', 'laptop', 'palette', 'calculator', 'database', 'cpu'] %}
+<div class="card course-card hover-lift fade-up" style="--i: {{ i }}">
+  <div class="course-top grad-{{ colors[i % 6] }}"><i class="bi bi-{{ icons[i % 6] }}"></i></div>
+  <div class="course-body">
+    <h5>{{ course.title }}</h5>
+    <p class="text-muted small mb-1">{{ (course.description or 'No description yet.')|truncate(90) }}</p>
+    <div class="mt-auto"><span class="chip"><i class="bi bi-collection"></i> {{ course.chapters|length }} chapters</span></div>
+    <a class="btn btn-primary btn-sm mt-2" href="{{ url_for('student_bp.course_view', course_id=course.course_id) }}">Open course <i class="bi bi-arrow-right-short"></i></a>
+  </div>
+</div>
+{% endmacro %}

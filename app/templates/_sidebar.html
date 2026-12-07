@@ -1,0 +1,40 @@
+{% set ep = request.endpoint or '' %}
+{% if current_user.role == 'ADMIN' %}
+  <a class="side-link{% if ep == 'admin_bp.dashboard' %} active{% endif %}" href="{{ url_for('admin_bp.dashboard') }}">
+    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+  </a>
+  <a class="side-link{% if ep.startswith('admin_bp.user') %} active{% endif %}" href="{{ url_for('admin_bp.users_list') }}">
+    <i class="bi bi-people"></i><span>Users</span>
+  </a>
+  <a class="side-link{% if ep.startswith('admin_bp.course') or ep.startswith('admin_bp.content') or ep.startswith('admin_bp.chapter') or ep.startswith('admin_bp.topic') or ep.startswith('admin_bp.resource') %} active{% endif %}" href="{{ url_for('admin_bp.courses_list') }}">
+    <i class="bi bi-journal-bookmark"></i><span>Courses &amp; Content</span>
+  </a>
+  <a class="side-link{% if ep.startswith('admin_bp.question') %} active{% endif %}" href="{{ url_for('admin_bp.question_bank') }}">
+    <i class="bi bi-patch-question"></i><span>Question Bank</span>
+  </a>
+  <a class="side-link{% if ep.startswith('quiz_bp.') %} active{% endif %}" href="{{ url_for('quiz_bp.index') }}">
+    <i class="bi bi-card-checklist"></i><span>Quizzes</span>
+  </a>
+  <a class="side-link{% if ep.startswith('result_bp.') %} active{% endif %}" href="{{ url_for('result_bp.index') }}">
+    <i class="bi bi-bar-chart-line"></i><span>Results</span>
+  </a>
+  <a class="side-link{% if ep.startswith('announcement_bp.') %} active{% endif %}" href="{{ url_for('announcement_bp.index') }}">
+    <i class="bi bi-megaphone"></i><span>Announcements</span>
+  </a>
+{% else %}
+  <a class="side-link{% if ep == 'student_bp.dashboard' %} active{% endif %}" href="{{ url_for('student_bp.dashboard') }}">
+    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+  </a>
+  <a class="side-link{% if ep.startswith('student_bp.course') or ep.startswith('student_bp.topic') or ep.startswith('student_bp.resource') %} active{% endif %}" href="{{ url_for('student_bp.courses_list') }}">
+    <i class="bi bi-journal-richtext"></i><span>Courses</span>
+  </a>
+  <a class="side-link{% if ep.startswith('quiz_bp.') %} active{% endif %}" href="{{ url_for('quiz_bp.index') }}">
+    <i class="bi bi-patch-question"></i><span>Available Quizzes</span>
+  </a>
+  <a class="side-link{% if ep.startswith('result_bp.') %} active{% endif %}" href="{{ url_for('result_bp.index') }}">
+    <i class="bi bi-trophy"></i><span>My Results</span>
+  </a>
+  <a class="side-link{% if ep.startswith('announcement_bp.') %} active{% endif %}" href="{{ url_for('announcement_bp.index') }}">
+    <i class="bi bi-bell"></i><span>Announcements</span>
+  </a>
+{% endif %}
