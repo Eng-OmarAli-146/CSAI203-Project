@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Question{% endblock %}
+{% block content %}
+<h3>{{ 'Edit' if question else 'New' }} {{ 'True/False' if question_type == 'TRUE_FALSE' else 'MCQ' }} Question</h3>
+<form method="post" class="col-md-8">
+  {{ csrf() }}
+  <div class="mb-3">
+    <label class="form-label">{{ 'Statement' if question_type == 'TRUE_FALSE' else 'Question text' }}</label>
+    <textarea class="form-control" name="question_text" rows="3" required>{{ values.get('question_text', question.question_text if question else '') }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Points</label>
+    <input class="form-control" name="points" value="{{ values.get('points', question.points if question else 1) }}" required>
+  </div>
+
+  {% if question_type == 'MCQ' %}
+  <label class="form-label">Options (2 to 6) &mdash; select the correct one</label>
+  <div id="options-list" class="mb-2">
+    {% for row in rows %}
+    <div class="input-group mb-2 option-row">
+      <div class="input-group-text"><input type="radio" name="correct_index" value="{{ loop.index0 }}" {% if row.correct %}checked{% endif %}></div>
+      <input class="form-control" type="text" name="option_text" maxlength="300" value="{{ row.text }}">
+      <button type="button" class="btn btn-outline-danger remove-option">Remove</button>
+    </div>
+    {% endfor %}
+  </div>
+  <button type="button" id="add-option" class="btn btn-outline-secondary btn-sm mb-3">Add option</button>
+  {% else %}
+  {% set current_answer = values.get('correct_answer', ('True' if question.options[0].is_correct else 'False') if question else '') %}
+  <div class="mb-3">
+    <label class="form-label d-block">Correct answer</label>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="correct_answer" value="True" id="ans-true" {% if current_answer == 'True' %}checked{% endif %}>
+      <label class="form-check-label" for="ans-true">True</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="correct_answer" value="False" id="ans-false" {% if current_answer == 'False' %}checked{% endif %}>
+      <label class="form-check-label" for="ans-false">False</label>
+    </div>
+  </div>
+  {% endif %}
+
+  <div>
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin_bp.question_bank') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+{% if question_type == 'MCQ' %}<script src="{{ url_for('static', filename='js/question_form.js') }}"></script>{% endif %}
+{% endblock %}

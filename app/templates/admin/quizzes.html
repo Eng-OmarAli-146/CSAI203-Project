@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Quizzes{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Quizzes</h3>
+  <a class="btn btn-primary" href="{{ url_for('quiz_bp.quiz_new') }}">New Quiz</a>
+</div>
+{% if quizzes %}
+<table class="table table-striped align-middle">
+  <thead><tr><th>Quiz</th><th>Course</th><th>Status</th><th>Time</th><th>Attempts</th><th>Results shown</th><th>Questions</th><th>Taken</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for q in quizzes %}
+  <tr>
+    <td>{{ q.title }}</td>
+    <td>{{ q.course.title }}</td>
+    <td>{% if q.status == 'PUBLISHED' %}<span class="badge bg-success">PUBLISHED</span>{% else %}<span class="badge bg-secondary">DRAFT</span>{% endif %}</td>
+    <td>{{ q.time_limit_min }} min{% if not q.auto_submit %} <small class="text-muted">(no auto-submit)</small>{% endif %}</td>
+    <td>{{ q.attempt_limit }}</td>
+    <td>{{ 'After submission' if q.result_visibility == 'AFTER_SUBMISSION' else 'When Admin releases' }}</td>
+    <td>{{ q.quiz_questions|length }} ({{ q.total_points }} pts)</td>
+    <td>{{ q.attempts|length }}</td>
+    <td class="d-flex flex-wrap gap-1">
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('quiz_bp.quiz_edit', quiz_id=q.quiz_id) }}">Edit</a>
+      {% if q.status == 'PUBLISHED' %}
+      <form method="post" action="{{ url_for('quiz_bp.quiz_unpublish', quiz_id=q.quiz_id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">Unpublish</button></form>
+      {% else %}
+      <form method="post" action="{{ url_for('quiz_bp.quiz_publish', quiz_id=q.quiz_id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-success">Publish</button></form>
+      {% endif %}
+      <form method="post" action="{{ url_for('quiz_bp.quiz_delete', quiz_id=q.quiz_id) }}" onsubmit="return confirm('Delete this quiz?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">There are no quizzes yet.</div>
+{% endif %}
+{% endblock %}

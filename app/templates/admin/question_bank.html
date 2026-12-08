@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Question Bank{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Question Bank</h3>
+  <div>
+    <a class="btn btn-primary" href="{{ url_for('admin_bp.question_new', type='MCQ') }}">New MCQ</a>
+    <a class="btn btn-primary" href="{{ url_for('admin_bp.question_new', type='TRUE_FALSE') }}">New True/False</a>
+  </div>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select class="form-select" name="type">
+      <option value="">All types</option>
+      <option value="MCQ" {% if question_type == 'MCQ' %}selected{% endif %}>MCQ</option>
+      <option value="TRUE_FALSE" {% if question_type == 'TRUE_FALSE' %}selected{% endif %}>True/False</option>
+    </select>
+  </div>
+  <div class="col-md-5"><input class="form-control" name="q" placeholder="Search in question text" value="{{ search }}"></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+{% if questions %}
+<table class="table table-striped align-middle">
+  <thead><tr><th>#</th><th>Question</th><th>Type</th><th>Points</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for q in questions %}
+  <tr>
+    <td>{{ q.question_id }}</td>
+    <td>{{ q.question_text|truncate(80) }}</td>
+    <td><span class="badge bg-dark">{{ 'True/False' if q.question_type == 'TRUE_FALSE' else 'MCQ' }}</span></td>
+    <td>{{ q.points }}</td>
+    <td class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_bp.question_edit', question_id=q.question_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin_bp.question_delete', question_id=q.question_id) }}" onsubmit="return confirm('Delete this question?')">
+        {{ csrf() }}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">No questions found.</div>
+{% endif %}
+{% endblock %}
