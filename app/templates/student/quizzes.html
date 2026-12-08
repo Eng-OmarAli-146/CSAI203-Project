@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Available Quizzes{% endblock %}
+{% block content %}
+<h3>Available Quizzes</h3>
+{% if rows %}
+<table class="table table-striped align-middle">
+  <thead><tr><th>Quiz</th><th>Course</th><th>Time</th><th>Questions</th><th>Attempts</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    <td class="fw-medium">{{ row.quiz.title }}</td><td>{{ row.quiz.course.title }}</td>
+    <td><span class="chip"><i class="bi bi-clock"></i> {{ row.quiz.time_limit_min }} min</span></td>
+    <td>{{ row.quiz.quiz_questions|length }} ({{ row.quiz.total_points }} pts)</td>
+    <td>{{ row.used }} / {{ row.quiz.attempt_limit }}</td>
+    <td>
+      {% if row.running %}
+        {% set time_left = '%02d:%02d'|format(row.remaining // 60, row.remaining % 60) %}
+        {% if row.on_hold %}<span class="chip warn"><i class="bi bi-pause-circle"></i> On hold &middot; {{ time_left }} left</span>
+        {% else %}<span class="chip ok"><i class="bi bi-hourglass-split"></i> In progress &middot; {{ time_left }} left</span>{% endif %}
+      {% elif row.left > 0 %}<span class="chip">Not started</span>
+      {% else %}<span class="chip">Completed</span>{% endif %}
+    </td>
+    <td>
+      {% if row.running %}
+      <form method="post" action="{{ url_for('attempt_bp.start', quiz_id=row.quiz.quiz_id) }}">{{ csrf() }}<button class="btn btn-sm btn-warning"><i class="bi bi-play-circle"></i> Resume</button></form>
+      {% elif row.left > 0 %}
+      <form method="post" action="{{ url_for('attempt_bp.start', quiz_id=row.quiz.quiz_id) }}">{{ csrf() }}<button class="btn btn-sm btn-success"><i class="bi bi-play-fill"></i> Start Quiz</button></form>
+      {% else %}<span class="text-muted">No attempts left</span>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<div class="alert alert-info">No quizzes are available right now.</div>{% endif %}
+{% endblock %}
