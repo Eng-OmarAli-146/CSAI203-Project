@@ -1,0 +1,133 @@
+%% Review aid, not approved Phase 3 submission. Names below represent existing code.
+%% Blueprint modules and templates are not Python classes; class boxes group functions.
+classDiagram
+    direction LR
+    class AuthRoutes {
+      <<blueprint functions: auth_bp.py>>
+      login()
+      register()
+      logout()
+    }
+    class QuizRoutes {
+      <<blueprint functions: quiz_bp.py>>
+      quiz_new()
+      quiz_edit(quiz_id)
+      quiz_publish(quiz_id)
+      quiz_delete(quiz_id)
+    }
+    class AttemptRoutes {
+      <<blueprint functions: attempt_bp.py>>
+      start(quiz_id)
+      attempt_page(attempt_id)
+      save(attempt_id)
+      hold(attempt_id)
+      submit(attempt_id)
+    }
+    class ResultRoutes {
+      <<blueprint functions: result_bp.py>>
+      index()
+      detail(attempt_id)
+      release(quiz_id)
+    }
+    class Templates {
+      <<Jinja2 templates>>
+      login.html
+      admin/quiz_builder.html
+      student/quiz_attempt.html
+    }
+    class AuthService {
+      +login(email, password, login_as)
+      +register(name, email, password, confirm_password, account_type, admin_code)
+      +logout(token)
+    }
+    class QuizService {
+      +save_quiz(quiz_id, course_id, title, time_limit, attempt_limit, visibility, auto_submit, status, rows)
+      +set_status(quiz_id, status)
+      +release_results(quiz_id)
+      +delete_quiz(quiz_id)
+    }
+    class AttemptService {
+      +start_quiz(student, quiz_id)
+      +get_attempt(attempt_id, student)
+      +save_answers(attempt, answers)
+      +hold(attempt)
+      +submit(attempt_id, student, answers, time_over)
+      +results_for_student(student)
+    }
+    class GradingService {
+      +grade(attempt)
+      +finalize(attempt, status, finished_at)
+      +finalize_if_expired(attempt, grace)
+    }
+    class UserRepository {
+      +get_by_id(user_id)
+      +get_by_email(email)
+      +get_session(token)
+    }
+    class QuizRepository {
+      +get(quiz_id)
+      +lock_for_edit(quiz_id)
+      +list_published_active()
+    }
+    class AttemptRepository {
+      +get(attempt_id)
+      +lock_quiz_for_start(quiz_id)
+      +in_progress(student_id, quiz_id)
+      +get_answer(attempt_id, question_id)
+    }
+    class User {
+      +user_id
+      +name
+      +email
+      +password_hash
+      +role
+      +is_active
+    }
+    class Quiz {
+      +quiz_id
+      +course_id
+      +title
+      +time_limit_min
+      +attempt_limit
+      +result_visibility
+      +auto_submit
+      +status
+    }
+    class QuizAttempt {
+      +attempt_id
+      +student_id
+      +quiz_id
+      +status
+      +started_at
+      +deadline_at
+      +submitted_at
+      +score
+      +paused_at
+    }
+    class StudentAnswer {
+      +answer_id
+      +attempt_id
+      +question_id
+      +selected_option_id
+      +is_correct
+    }
+    Templates ..> AuthRoutes : HTTP forms
+    Templates ..> QuizRoutes : HTTP forms
+    Templates ..> AttemptRoutes : HTTP forms
+    AuthRoutes ..> AuthService
+    QuizRoutes ..> QuizService
+    AttemptRoutes ..> AttemptService
+    ResultRoutes ..> AttemptService
+    ResultRoutes ..> QuizService
+    AttemptService ..> GradingService
+    AuthService ..> UserRepository
+    QuizService ..> QuizRepository
+    AttemptService ..> AttemptRepository
+    AttemptService ..> QuizRepository
+    UserRepository ..> User
+    QuizRepository ..> Quiz
+    AttemptRepository ..> QuizAttempt
+    AttemptRepository ..> StudentAnswer
+    User "1" --> "0..*" QuizAttempt : student_id
+    Quiz "1" --> "0..*" QuizAttempt : quiz_id
+    QuizAttempt "1" --> "0..*" StudentAnswer : attempt_id
