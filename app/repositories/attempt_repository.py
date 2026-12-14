@@ -1,4 +1,5 @@
 from app.models.quiz_attempt import QuizAttempt
+from app.models.quiz import Quiz
 from app.models.student_answer import StudentAnswer
 from app.repositories.base_repository import BaseRepository
 
@@ -7,6 +8,12 @@ class AttemptRepository(BaseRepository):
 
     def get(self, attempt_id):
         return self.db.get(QuizAttempt, attempt_id)
+
+    def lock_quiz_for_start(self, quiz_id):
+        # SQLite serializes writers; acquire the write lock before checking limits.
+        # Keep the no-op update and the later insert in the same transaction.
+        return (self.db.query(Quiz).filter_by(quiz_id=quiz_id)
+                .update({Quiz.quiz_id: Quiz.quiz_id}, synchronize_session=False))
 
     def count_for_student_quiz(self, student_id, quiz_id):
         return self.db.query(QuizAttempt).filter_by(student_id=student_id, quiz_id=quiz_id).count()

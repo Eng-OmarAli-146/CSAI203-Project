@@ -148,8 +148,15 @@ class ContentService:
     def _read_location(resource_type, url, file, keep_location):
         if resource_type == 'URL':
             url = (url or '').strip()
-            parts = urlparse(url)
-            if parts.scheme not in ('http', 'https') or not parts.netloc:
+            try:
+                parts = urlparse(url)
+                valid = (parts.scheme in ('http', 'https') and parts.hostname
+                         and not parts.username and not parts.password
+                         and not any(char.isspace() or ord(char) < 32 for char in url))
+                parts.port  # Access validates malformed and out-of-range ports.
+            except ValueError:
+                valid = False
+            if not valid:
                 raise ValidationError('Please enter a valid link that starts with http:// or https://.')
             if len(url) > 500:
                 raise ValidationError('The link is too long (500 characters at most).')
@@ -172,12 +179,26 @@ class ContentService:
         if header != b'%PDF-':
             raise ValidationError('The uploaded file is not a valid PDF.')
         stored_name = uuid.uuid4().hex + '_' + name[:100]
-        file.save(os.path.join(current_app.config['UPLOAD_FOLDER'], stored_name))
+        path = os.path.join(current_app.config['UPLOAD_FOLDER'], stored_name)
+        try:
+            file.save(path)
+        except Exception:
+            if os.path.exists(path):
+                os.remove(path)
+            raise
         return stored_name
 
     @staticmethod
     def _delete_file(stored_name):
-        path = os.path.join(current_app.config['UPLOAD_FOLDER'], stored_name)
+        # Treat even database-stored filenames as untrusted: never delete outside uploads.
+        if not stored_name or os.path.basename(stored_name) != stored_name or '\\' in stored_name:
+            current_app.logger.warning('Skipped unsafe uploaded-file name')
+            return
+        root = os.path.realpath(current_app.config['UPLOAD_FOLDER'])
+        path = os.path.join(root, stored_name)
+        if os.path.commonpath([root, os.path.realpath(path)]) != root:
+            current_app.logger.warning('Skipped uploaded-file path outside upload directory')
+            return
         if os.path.exists(path):
             os.remove(path)
 
@@ -188,8 +209,14 @@ class ContentService:
         location = ContentService._read_location(resource_type, url, file, None)
         resource = LearningResource(topic_id=topic.topic_id, title=title, resource_type=resource_type,
                                     location=location)
-        content_repository.add(resource)
-        content_repository.commit()
+        try:
+            content_repository.add(resource)
+            content_repository.commit()
+        except Exception:
+            content_repository.rollback()
+            if resource_type == 'PDF':
+                ContentService._delete_file(location)
+            raise
         return resource
 
     @staticmethod
@@ -205,7 +232,13 @@ class ContentService:
         resource.title = title
         resource.resource_type = resource_type
         resource.location = new_location
-        content_repository.commit()
+        try:
+            content_repository.commit()
+        except Exception:
+            content_repository.rollback()
+            if resource_type == 'PDF' and new_location != old_location:
+                ContentService._delete_file(new_location)
+            raise
         if old_type == 'PDF' and new_location != old_location:
             ContentService._delete_file(old_location)
         return resource
