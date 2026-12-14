@@ -16,4 +16,4 @@ Default database URL in the container is `sqlite:////data/quiz_lms.db` and uploa
 
 The application uses SQLite-specific startup logic and migration, so alternate database URLs have not been validated. Gunicorn runs one worker here; this does not by itself prove correctness under concurrent requests. Competing starts and a start/edit race have SQLite regression tests and write locks, but lock contention and other concurrent workflows need further testing before scaling. Initial startup creates tables and performs an existing SQLite schema upgrade. Confirm backups and migration behavior for your own data before upgrading.
 
-CI in `.github/workflows/core-checks.yml` is a proposed workflow. A successful GitHub Actions run has not yet been verified; check the branch's Actions runs before relying on it.
+CI in `.github/workflows/core-checks.yml` ran successfully for commit `eb414e0`, including image build. Check Actions for the exact commit you intend to deploy; the successful build does not verify container execution or persistence.

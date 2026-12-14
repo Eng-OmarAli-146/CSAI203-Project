@@ -45,13 +45,30 @@ This is a work-in-progress review record, not a claim that the project is ready 
 - After Gunicorn dependency and workflow draft: dependencies installed in an external Python 3.11 environment; full run with `--cov=app/blueprints --cov=app/repositories` and no pytest cache: **167 passed**, combined 91% (752 statements, 69 missed). This local percentage is not CI evidence and is not a bonus claim.
 - After security, concurrency and hold-message changes, full suite with the same coverage targets: **178 passed**, combined 91% (760 statements, 68 missed). The concurrent regressions use two SQLite sessions and do not prove safety for all workloads.
 - WSGI smoke check with temporary SQLite DB and temporary non-default test secrets: application created, `debug=False`, zero seeded users, secure session cookie enabled, GET `/auth/login` returned HTTP 200. This is not a deployment or browser HTTPS test.
-- Docker executable unavailable: image build and execution not performed locally. No successful GitHub Actions run was verified when this report was written. No NFR is certified by these tests alone.
+- Docker executable unavailable locally. GitHub Actions run 49393470039 succeeded on commit eb414e0, including tests/coverage and Docker image build; container execution and persistence were not verified. The later changes below had not run on GitHub when this report was updated. No NFR is certified by these tests alone.
 
 ## Remaining mandatory work / limitations
 
-- SRS and design PDFs have not been corrected; official covers, IDs, IEEE use-case descriptions, relationships, MVC class diagram, sequence templates, ERD/schema reconciliation and page limits require team review.
+- Per the owner's instruction the uploaded SRS PDFs must not be modified. Their known issues and the design PDF's official covers, IDs, MVC class diagram, sequence templates, ERD/schema reconciliation and page limits require team review.
 - Phase 4 implementation report and standalone 5–8 page Phase 5 final report have not been completed. Historical Phase 1 and Moodle/TA records, individual contributions and demo are not verified.
-- No representative-user usability study, agreed normal-load performance test, complete NFR evidence, Docker run, GitHub CI run, HTTPS deployment, or final ZIP has been performed.
+- No representative-user usability study, agreed normal-load performance test, complete NFR evidence, Docker container run, HTTPS deployment, or final ZIP has been performed. A GitHub CI run passed for eb414e0; later changes are not yet in that run.
 - Competing starts and one attempted-question edit/start race now have SQLite locks and regression tests, but other concurrent workflows, lock contention, portability, hold/timeout policy, legacy question history, full authorization and all SRS acceptance scenarios remain to be investigated; one worker alone does not guarantee serialization.
 - Separate team workload PDF, named official reports and final compliance matrix remain outstanding; real IDs, accepted responsibilities, instructor guidance and actual submission context are needed. Do not fabricate them.
 - The course requires the final Moodle archive match the actual main branch; a working-branch state that has not been reviewed, committed and integrated cannot establish that.
+
+## Subsequent uncommitted quiz-concurrency changes
+
+These changes were prepared on the current branch for owner review. Consult Git history for their current commit and push status. Uploaded SRS files are unchanged.
+
+| File | Change / evidence |
+|---|---|
+| `app/repositories/quiz_repository.py` | Add SQLite write-lock and refresh helpers for quiz editing, deletion and start availability. |
+| `app/services/quiz_service.py` | Lock and refresh an existing quiz before editing its question links or checking whether it can be deleted. |
+| `app/services/attempt_service.py` | After acquiring the start write lock, refresh quiz and course, and reject deleted/unpublished/unavailable data. |
+| `tests/test_quiz_start_edit_race.py` | File-backed SQLite concurrent edit/start regression; failed before the fix. |
+| `tests/test_quiz_availability_race.py` | Concurrent unpublish/course deactivation before lock regression; both cases failed before refresh/recheck. |
+| `tests/test_quiz_delete_start_race.py` | Concurrent quiz deletion/start regression; initially hit a foreign-key integrity error. |
+| `CORE_CHANGE_REPORT.md` | Record these changes and the previously verified GitHub Actions result. |
+| `deployment/README.md` | Update the note to reflect successful CI on the earlier commit, without claiming a container run. |
+
+Full suite after the changes: **182 passed**, local combined controller/repository coverage **91%** (769 statements, 68 missed), Python 3.11 with the repository's dependency versions. These tests use two SQLite sessions; they do not prove all concurrent operations or other database engines. Quiz status, deletion, start and question edits still require comprehensive stress and policy review. Finalization/save/hold request concurrency and timeout semantics remain unverified. No Docker run, representative usability study or performance acceptance test is claimed.
