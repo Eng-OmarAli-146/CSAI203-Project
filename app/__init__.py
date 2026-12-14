@@ -28,6 +28,11 @@ def upgrade_database():
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+    if app.config.get('PRODUCTION'):
+        if not app.config.get('SECRET_KEY') or app.config['SECRET_KEY'] == 'dev-secret-change-me':
+            raise RuntimeError('A non-default SECRET_KEY is required in production.')
+        if not app.config.get('ADMIN_SIGNUP_CODE') or app.config['ADMIN_SIGNUP_CODE'] == 'admin146@':
+            raise RuntimeError('A non-default ADMIN_SIGNUP_CODE is required in production.')
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
     db.init_app(app)

@@ -35,6 +35,8 @@ You can also run `python seed.py` yourself. To delete everything and load the sa
 | Student | student1@lms.test, student2@lms.test and 14 more students | Student@1234 |
 | Deactivated students (cannot log in) | inactive@lms.test, mahmoud.zaki@lms.test | Student@1234 |
 
+For the separate production WSGI entry point, persistent storage, HTTPS, and proposed container deployment, see [deployment/README.md](deployment/README.md). The development runner above seeds demo accounts and enables debug mode; do not expose it publicly.
+
 ## 2. MVC structure (Sections 4 and 5.1)
 
 ```
@@ -122,7 +124,7 @@ Services raise `ValidationError`; the route shows the message with `flash()`.
 - Deleting a chapter also deletes its topics and resources (and their uploaded PDF files).
 - The order of chapters and topics is the `display_order` number typed by the Admin (the default is the next free number).
 - URL resources must start with `http://` or `https://`. PDF uploads must have the .pdf extension and a PDF header, with a 10 MB limit.
-- Known limitation: editing the options of a question that already has Student answers replaces its options; avoid it for questions used in attempted quizzes.
+- Questions used in a quiz with an existing attempt cannot be edited, to protect attempt history. Questions in quizzes without attempts can still be edited. This does not repair data changed before this protection was added.
 
 ## 7. Sample data (loaded automatically) and python show_data.py
 

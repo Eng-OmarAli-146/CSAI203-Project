@@ -58,8 +58,11 @@ def save(attempt_id):
 def hold(attempt_id):
     attempt = AttemptService.get_attempt(attempt_id, current_user)
     AttemptService.hold(attempt)
-    flash('Quiz on hold. The timer is stopped until you press Resume.', 'info')
-    return redirect(url_for('quiz_bp.index'))
+    if attempt.status == 'IN_PROGRESS':
+        flash('Quiz on hold. The timer is stopped until you press Resume.', 'info')
+        return redirect(url_for('quiz_bp.index'))
+    flash('This attempt has already finished and cannot be put on hold.', 'warning')
+    return redirect(url_for('result_bp.index'))
 
 
 @attempt_bp.route('/<int:attempt_id>/submit', methods=['POST'])

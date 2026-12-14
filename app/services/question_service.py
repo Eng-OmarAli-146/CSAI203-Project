@@ -43,7 +43,10 @@ class QuestionService:
     def _get_or_new(question_id, question_type):
         if question_id is None:
             return Question(question_type=question_type)
+        question_repository.lock_for_edit(question_id)
         question = QuestionService.get_question(question_id)
+        if question_repository.has_attempts(question_id):
+            raise ValidationError('This question cannot be edited because a quiz using it has an attempt.')
         if question.question_type != question_type:
             raise ValidationError('The type of an existing question cannot be changed.')
         return question
