@@ -86,7 +86,10 @@ class QuizService:
 
         quiz = None
         if quiz_id:
+            if not quiz_repository.lock_for_edit(quiz_id):
+                raise NotFoundError('Quiz not found.')
             quiz = QuizService.get_quiz(quiz_id)
+            quiz_repository.refresh(quiz)
 
         locked = False
         if quiz is not None and len(quiz.attempts) > 0:
@@ -155,7 +158,10 @@ class QuizService:
 
     @staticmethod
     def delete_quiz(quiz_id):
+        if not quiz_repository.lock_for_edit(quiz_id):
+            raise NotFoundError('Quiz not found.')
         quiz = QuizService.get_quiz(quiz_id)
+        quiz_repository.refresh(quiz)
         if quiz.attempts:
             raise ValidationError('This quiz has attempts. Set it to DRAFT instead of deleting it.')
         quiz_repository.delete(quiz)

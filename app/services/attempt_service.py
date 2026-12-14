@@ -88,7 +88,11 @@ class AttemptService:
         GradingService.finalize_expired_for_student(student.user_id)
 
         # Serialize concurrent starts before checking for a running attempt or the limit.
-        attempt_repository.lock_quiz_for_start(quiz_id)
+        if not attempt_repository.lock_quiz_for_start(quiz_id):
+            raise NotFoundError('This quiz is not available.')
+        quiz_repository.refresh_for_start(quiz)
+        if quiz.status != 'PUBLISHED' or quiz.course.status != 'ACTIVE':
+            raise NotFoundError('This quiz is not available.')
         running = attempt_repository.in_progress(student.user_id, quiz_id)
         if running is not None:
             return running
