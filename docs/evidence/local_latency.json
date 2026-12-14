@@ -1,0 +1,36 @@
+{
+  "timestamp_utc": "2026-12-14T22:17:05.810007+00:00",
+  "method": "Sequential Flask test_client requests with CSRF and temporary file SQLite; no network",
+  "concurrency": 1,
+  "data": "One student, one course and one quiz; synthetic only",
+  "environment": {
+    "python": "3.11.2",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "cpu": "not reported",
+    "logical_cpus": 2,
+    "flask": "3.1.3",
+    "sqlalchemy": "2.1.9"
+  },
+  "results": {
+    "login_post": {
+      "samples": 30,
+      "median_ms": 96.036,
+      "p95_ms": 100.003,
+      "max_ms": 101.48
+    },
+    "courses_get": {
+      "samples": 30,
+      "median_ms": 3.135,
+      "p95_ms": 4.677,
+      "max_ms": 13.349
+    },
+    "quizzes_get": {
+      "samples": 30,
+      "median_ms": 3.989,
+      "p95_ms": 5.565,
+      "max_ms": 16.862
+    }
+  },
+  "unexpected_http_responses": [],
+  "limitation": "Not a representative load or production deployment; not SRS performance acceptance."
+}

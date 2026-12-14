@@ -56,7 +56,7 @@ This is a work-in-progress review record, not a claim that the project is ready 
 - Separate team workload PDF, named official reports and final compliance matrix remain outstanding; real IDs, accepted responsibilities, instructor guidance and actual submission context are needed. Do not fabricate them.
 - The course requires the final Moodle archive match the actual main branch; a working-branch state that has not been reviewed, committed and integrated cannot establish that.
 
-## Subsequent uncommitted quiz-concurrency changes
+## Subsequent quiz-concurrency changes
 
 These changes were prepared on the current branch for owner review. Consult Git history for their current commit and push status. Uploaded SRS files are unchanged.
 
@@ -72,3 +72,25 @@ These changes were prepared on the current branch for owner review. Consult Git 
 | `deployment/README.md` | Update the note to reflect successful CI on the earlier commit, without claiming a container run. |
 
 Full suite after the changes: **182 passed**, local combined controller/repository coverage **91%** (769 statements, 68 missed), Python 3.11 with the repository's dependency versions. These tests use two SQLite sessions; they do not prove all concurrent operations or other database engines. Quiz status, deletion, start and question edits still require comprehensive stress and policy review. Finalization/save/hold request concurrency and timeout semantics remain unverified. No Docker run, representative usability study or performance acceptance test is claimed.
+
+## Subsequent review and evidence work (not final submission)
+
+Prepared locally after the team requested a review of responsibilities; upload/commit status must be checked in Git. No uploaded SRS or Phase 3 original PDF was modified. Team account-to-person mapping except Omar Ali remains inferred and must be confirmed. No new work is attributed to a team member merely because it falls in their area.
+
+| File | Purpose / evidence |
+|---|---|
+| `docs/TEAM_RESPONSIBILITY_EVIDENCE.md` | Original guide assignments and historical changed-file records linked to actual GitHub commits. Upload accounts do not prove authorship of every line. |
+| `tests/test_core_nfr_evidence.py` | Three focused checks for real-CSRF/admin denial, SQLite FK rollback and one confirmed submission across a fresh app instance. They passed; they do not prove all SRS NFR criteria. |
+| `scripts/benchmark_core.py`, `docs/evidence/local_latency.json` | Reproducible isolated 30-sample sequential test-client probe. It is not an agreed normal-load or production acceptance test. |
+| `docs/PHASE4_TRACEABILITY_REVIEW.md`, `docs/drafts/PHASE4_TRACEABILITY_REVIEW_DRAFT.pdf` | Current FR-to-code/test review; not proof of historical Phase 4 submission. |
+| `docs/NFR_EVIDENCE_REVIEW.md` | Records actual observations and acceptance limitations for the five SRS NFRs. |
+| `docs/CORE_COMPLIANCE_REVIEW.md` | Core-only requirement status and remaining evidence; not a final certification. |
+| `docs/DESIGN_REVIEW.md` | Actual code-to-design review notes; does not replace the required team-reviewed detailed MVC class diagram. |
+| `docs/MANUAL_VERIFICATION_CHECKLIST.md` | Unperformed Docker, persistence, usability, performance and submission verification protocol. |
+| `docs/drafts/CORE_FINAL_REPORT_REVIEW_DRAFT.pdf` | Six-page review draft, explicitly not an approved or final course submission. |
+| `docs/drafts/TEAM_WORKLOAD_REVIEW_DRAFT.pdf` | Two-page team work evidence supplement; not a replacement for the original guide or proof of newly accepted responsibilities. |
+
+The complete local suite was rerun: **185 passed**, controller/repository combined coverage 91% (769 statements, 68 missed). GitHub Actions run 49405887931 succeeded on merged main commit 62b5edd; that earlier run did not include the review/test files prepared afterwards. Docker execution, persistence/HTTPS, representative usability, agreed normal-load acceptance, all FR scenarios, Moodle submission and team sign-off remain unverified. The course prohibits directly copying AI outputs into deliverables; obtain instructor guidance and have the team create/verify any final submission themselves.
+
+A non-submission review snapshot was produced as `artifacts/CSAI203_Core_REVIEW_NOT_FINAL.zip`. At the time it was created, it contained the then-uncommitted working files and original attached course/team PDFs as reference. CRC and basic required-file/exclusion checks passed. It is not the final official ZIP: it has not been verified against main at submission time, required acceptance evidence and IDs are missing, and team/instructor approval is outstanding.
+The `.gitignore` was updated to keep generated `artifacts/` archives out of Git history; the archive is a local deliverable, not a source file to commit.
