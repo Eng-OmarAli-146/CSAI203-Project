@@ -1,5 +1,7 @@
 # Design consistency review — working notes, not an updated official design
 
+For a later review of the six original sequence diagrams and identified discrepancies, see `docs/PHASE3_CURRENT_DESIGN_COMPARISON.md`. The original diagrams and formal team sign-off remain unchanged.
+
 The original Phase 3 design PDF and both uploaded SRS PDFs are preserved. The course requires the actual team to understand and defend submitted work, and its AI policy prohibits direct copying from AI into deliverables. These notes are for review, not an approved design document or replacement for its required detailed MVC class diagram.
 
 ## Actual request paths to inspect

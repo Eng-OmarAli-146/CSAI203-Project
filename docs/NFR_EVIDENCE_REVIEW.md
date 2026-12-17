@@ -1,5 +1,7 @@
 # NFR testing evidence — working review
 
+**Later evidence update:** See `docs/NFR_EVIDENCE_UPDATE.md` and `docs/USER_MANUAL_TEST_EVIDENCE.md` for the representative's subsequent Windows, Docker, participant-feedback and manual-test observations. Statements below describing earlier missing evidence reflect the state when this review was written, not necessarily the latest state.
+
 This report is evidence for team review, not a claim of final SRS acceptance. The numerical criteria below are taken from the existing consolidated SRS p.16, which the owner instructed us not to edit. Run conditions, representativeness and all results require team/instructor review.
 
 | NFR | SRS criterion / method | Actual evidence | Status |
