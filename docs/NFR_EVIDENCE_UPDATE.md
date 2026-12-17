@@ -1,6 +1,6 @@
 # NFR evidence update — review, not acceptance certification
 
-This update supersedes stale evidence status in `NFR_EVIDENCE_REVIEW.md` where it says Docker was never run or no participant feedback existed. It preserves the distinction between screenshot evidence, representative-reported observations and measured acceptance. Numerical SRS targets are proposed and require team/instructor agreement. The original SRS PDFs were not changed.
+This update supersedes stale evidence status in `NFR_EVIDENCE_REVIEW.md` where it says Docker was never run or no participant feedback existed. It preserves the distinction between screenshot evidence, representative-reported observations and measured acceptance. The representative has decided not to perform further NFR measurement at this time; the gaps below remain unverified rather than passed. Numerical SRS targets are proposed and require team/instructor agreement. The original SRS PDFs were not changed.
 
 | NFR | Evidence | Acceptance status |
 |---|---|---|
