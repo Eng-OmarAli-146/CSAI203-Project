@@ -22,20 +22,21 @@ CSAI 203 — Fall 2026 — Introduction to Software Engineering
 
 
 
-> Working material for team review, not an approved submission. The course guide (p.13) prohibits directly copying AI-generated content into course deliverables; the team must independently prepare its own final work in accordance with instructor guidance.
+> The representative stated that the materials were reviewed. Instructor acceptance is not established. The course guide (p.13) prohibits directly copying AI-generated content into course deliverables; comply with instructor guidance and prepare genuinely team-authored work.
 
 
 **Project:** Online Quiz & Learning Management System  
 **Course:** CSAI 203 — Introduction to Software Engineering  
-**Version:** 2.0 review draft  
-**Prepared:** 2026-12-18  
-**Status:** Working draft — not an approved course submission
+**Version:** 2.0
 
-> Course guide pages 8–10 require a checklist, pattern justification and trade-offs, updated class and sequence diagrams, and GitHub Actions coverage evidence. This working review is not an approved submission; use the guide and team review before preparing a final report.
+**Prepared:** 2026-12-18  
+**Status:** Reviewed by representative; instructor acceptance not established
+
+> Course guide pages 8–10 require a checklist, pattern justification and trade-offs, updated class and sequence diagrams, and GitHub Actions coverage evidence. The representative has reviewed this material; instructor acceptance and compliance with course authorship rules are not established.
 
 ## 1. Scope and summary
 
-This branch adds a review candidate for the optional v2.0 bonus scope:
+The following optional v2.0 bonus scope is present in the project:
 
 - **Five new functional requirements:** FR-21 to FR-25 add course discovery, learning-content search, quiz list filtering, result history filters, and announcement search.
 - **Two additional design patterns:** Strategy-based grading for MCQ/True-False questions and an Adapter-based resource-opening interface for PDF and external URL resources.
@@ -67,7 +68,7 @@ Search terms are trimmed, limited to 120 characters, and SQL wildcard symbols ar
 - new sequences for course search, content search, quiz filters, result filters, and Adapter-based PDF/URL opening;
 - pattern rationale, trade-offs, search/security boundaries, data compatibility, and unresolved SRS gaps.
 
-The original Phase 3 PDF is preserved unchanged as source history. The v2.0 document is a review draft and needs team verification of the UML, official page limits, and submission format.
+The original Phase 3 PDF is preserved unchanged as source history. The representative has reviewed the v2.0 material; instructor acceptance of the UML, page limits, and submission format is not established.
 
 ## 4. Implementation — two additional patterns
 
@@ -101,7 +102,7 @@ Local verification on Python 3.11.2 in the repository environment:
 | Complete test suite with coverage (`python -m pytest --cov=app --cov-report=term -q`) | **210 passed** in 98.20 seconds |
 | Full application statement coverage | **94%** (2,312 statements; 130 missed) |
 
-These numbers are reported by the earlier local run and were not rerun for this document review. Coverage measures executed statements; it is not proof of complete acceptance or of the required CI controller/repository coverage threshold. The workflow `.github/workflows/core-checks.yml` runs the complete suite with `--cov=app` and builds a Docker image. GitHub Actions run [50363176573](https://github.com/Eng-OmarAli-146/CSAI203-Project/actions/runs/50363176573) succeeded on main commit `0af40e793f921cc2ade02873bde6f72e2be5b99f`; its logs could not be retrieved during this review, so no CI coverage percentage is asserted. The course guide requires a screenshot and summary proving at least 80% across controllers and repositories.
+The preceding 98.20-second result is from an earlier local run. For the subsequent GitHub Actions run [50395339597](https://github.com/Eng-OmarAli-146/CSAI203-Project/actions/runs/50395339597), representative-supplied screenshots show 210 tests passed in 106.22 seconds and application statement coverage of 94% (2,312 statements, 130 missed). From the screenshot rows, the combined controller/blueprint and repository coverage is 91.95% (845 statements, 68 missed), calculated as (845 − 68) / 845. The 80% threshold is met by this calculation. The full screenshots and calculation appear in the evidence appendix. Coverage is not proof that all functional or non-functional requirements are accepted.
 
 ## 6. GitHub and branch status
 
@@ -112,8 +113,8 @@ PR [#18](https://github.com/Eng-OmarAli-146/CSAI203-Project/pull/18) merged bonu
 1. The original FR-14 still requires quiz availability windows and date-order validation. The current model/UI do not implement scheduled start/end fields; the new FRs do not resolve this baseline gap.
 2. Search lists are unpaginated; normal-load performance targets remain unmeasured.
 3. No new database migration is required, but deployment-scale search performance has not been tested.
-4. The guide specifies an official cover, report checklist, pattern trade-offs, UML, and screenshot plus summary of CI coverage. Complete the missing evidence and confirm the team-supplied number and contact with the team before submission.
-5. The original Phase 3 PDF and SRS source remain unchanged. Team/instructor review and any required team-authored revisions are pending.
+4. The guide specifies an official cover, report checklist, pattern trade-offs, UML, and screenshot plus summary of CI coverage. The CI screenshot appendix is included; verify team number format and contact before submission.
+5. The original Phase 3 PDF and SRS source remain unchanged. The representative stated that the materials were reviewed; instructor review and any required team-authored revisions are not established.
 6. This report does not fabricate team identities, contribution percentages, Moodle status, CI status, usability data, or instructor acceptance.
 
 ## 8. Files changed for this bonus review
@@ -140,7 +141,7 @@ PR [#18](https://github.com/Eng-OmarAli-146/CSAI203-Project/pull/18) merged bonu
 | 1C Repository | Database repository classes and factory exist | Partial verification: file writes/deletes remain in `ContentService`, and PDF sending is in `UploadedPdfAdapter`; guide asks for all database/file I/O behind repositories. Do not claim full compliance without review. |
 | 1D Two patterns | Strategy and Adapter in `app/services/`; singleton wrapper also exists | Implemented candidates; verify architectural justification and diagrams for claimed patterns. |
 | 2 Requirements evolution | FR-21–25, implementation/tests, draft SRS and design | Work present; final team-prepared PDFs, two use case diagrams/descriptions and pattern-aligned diagrams require verification. |
-| 3 Integration and coverage | Flask test-client tests and CI workflow exist; run succeeded | CI screenshot and numerical controller/repository coverage evidence still required. |
+| 3 Integration and coverage | Flask test-client tests and CI workflow exist; run succeeded | CI screenshots supplied; controller/repository coverage calculated at 91.95% in the appendix. |
 
 ## 11. Updated diagram extracts for the report
 
@@ -493,4 +494,15 @@ The course guide pp. 9–10 and 15–16 requires the official cover and the nami
 - `CSAI203_Design_v2_Team1_202508054.pdf`
 - `CSAI203_Bonus_Team1_202508054.zip`
 
-The representative requested team number 1; check whether the teaching team expects a particular Team ID format. The bonus ZIP is a separate Moodle bonus submission and must include the bonus-integrated source and tests matching the repository bonus state. The independent team-authored PDFs and CI evidence are not yet prepared or approved. The team must follow the guide's academic-integrity rule when preparing its final submission.
+The representative requested team number 1; check whether the teaching team expects a particular Team ID format. The bonus ZIP is a separate Moodle bonus submission and must include the bonus-integrated source and tests matching the repository bonus state. The CI screenshots are included; instructor acceptance and independent team authorship are not established. The team must follow the guide's academic-integrity rule when preparing its final submission.
+
+## 14. Screenshot evidence files
+
+The PDF version includes these representative-supplied screenshots and the calculation in its appendix. The screenshots are also stored separately for review:
+
+- [Workflow success](../evidence/bonus-ci/01_workflow_success.png)
+- [Test progress](../evidence/bonus-ci/02_test_progress.png)
+- [Blueprint coverage](../evidence/bonus-ci/03_blueprints_coverage.png)
+- [Repository and total coverage](../evidence/bonus-ci/04_repositories_total_coverage.png)
+
+Test progress percentages indicate completion, not coverage. The CI screenshots document the run on commit `53ca2aa485cb3462bbc4bb2dcb7915bb73ef1ec7`; they are not a new run on this documentation commit.
