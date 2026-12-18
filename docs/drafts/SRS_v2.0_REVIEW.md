@@ -1,5 +1,30 @@
 # Software Requirements Specification — v2.0
 
+## Cover information — team verification required
+
+Zewail City of Science, Technology and Innovation
+
+University of Science and Technology
+
+School of Computational Sciences and Artificial Intelligence
+
+CSAI 203 — Fall 2026 — Introduction to Software Engineering
+
+**Project:** Online Quiz & Learning Management System
+
+**Team number:** Not supplied; ask the teaching team for an accepted alternative
+
+**Team members:** Omar Ali Ahmed — 202508054 (representative); Omar Mohammed Abdul Khaliq Abdou — 202510845; Alshimaa Hesham Hessin Abdelrhman — 202510194; Karen Ashraf Ragi Melad — 202507368
+
+**Representative contact email:** s-omar.abdelrahman15@zewailcity.edu.eg
+
+**Submission date:** To be supplied by team
+
+
+
+> Working material for team review, not an approved submission. The course guide (p.13) prohibits directly copying AI-generated content into course deliverables; the team must independently prepare its own final work in accordance with instructor guidance.
+
+
 **Project:** Online Quiz & Learning Management System  
 **Course:** CSAI 203 — Introduction to Software Engineering  
 **Version:** 2.0 review draft  
@@ -61,7 +86,7 @@ The product is a server-rendered Flask web application. Browser requests are han
 2. Student-facing question data must not disclose answer-key flags before allowed result disclosure.
 3. Students must not access another Student's private attempt or result.
 4. A Student-facing list must not expose inactive courses, drafts, or quizzes whose course is inactive.
-5. Search parameters are read-only GET filters; they do not change stored data.
+5. Search parameters are GET filters and do not directly edit list records. Quiz and result list requests also check for expired attempts and can finalize them as a side effect; see `AttemptService.available_quizzes` and `results_for_student/results_for_admin`.
 6. Search result visibility is governed by the same role and ownership rules as the unfiltered pages.
 
 ## 3. Specific requirements
@@ -127,7 +152,7 @@ All new query parameters are optional and do not change persistent records. Sear
 - **Preconditions:** Student is authenticated.
 - **Main flow:** Student searches by quiz/course title and may select a course and personal quiz state. The system returns only published quizzes associated with active courses and computes state using that Student's attempts.
 - **Extensions:** Unknown course/state filters are ignored or yield no additional results; start requests still undergo server-side availability and attempt-limit checks.
-- **Postconditions:** No quiz or attempt record is created by filtering.
+- **Postconditions:** Filtering does not create attempts. Before displaying the list, the server can finalize expired attempts for the student.
 
 #### UC-06 — Filter Results
 
@@ -135,7 +160,7 @@ All new query parameters are optional and do not change persistent records. Sear
 - **Preconditions:** User is authenticated; Admin-only view requires Admin role.
 - **Main flow:** Student filters personal results by query/status. Admin filters finalized attempts by quiz, Student, or status. The system applies ownership/role checks and each quiz's result-visibility setting before rendering score details.
 - **Extensions:** No match returns an empty state; another Student's attempt remains inaccessible; hidden results stay hidden.
-- **Postconditions:** Read-only view; no result data is changed.
+- **Postconditions:** Filtering does not directly edit results; checking for expired attempts can finalize them before results are displayed.
 
 #### UC-07 — Search Announcements
 
@@ -171,5 +196,79 @@ The following NFRs are retained from v1.0. Their proposed numeric targets still 
 
 1. **FR-14 is retained from the original SRS.** The current quiz model and UI still do not persist or enforce scheduled start/end availability periods. FR-21–FR-25 do not close that baseline gap. The team must implement it or seek an instructor-approved requirements decision; do not report it as complete based only on this v2.0 draft.
 2. The added search lists are currently unpaginated. The 120-character bound limits query length but is not a substitute for a performance/load test at production scale.
-3. The source course-rubric PDF referenced by repository notes (`CSAI203_Course Project_2026.docx.pdf`) is not present in this checkout. Verify the official report outline, formatting, and branch/PR rules against the actual PDF before approval.
+3. Course guide pp. 9–10 requires two additional use case diagrams and corresponding IEEE descriptions. The following supplementary models are review material; the team must verify them and prepare its own final version alongside the original use case model.
 4. Team identifiers, cover details, historical submissions, approval, and individual contribution records must be confirmed by the team; none are invented here.
+
+## 5. Supplementary use case models for review (FR-21–FR-25)
+
+The following diagrams model actor associations, not Python class relationships. They are conceptual review sketches; the team should check them, produce proper UML use-case diagrams and incorporate them with the original use case model. No `include`/`extend` relationship is asserted where a mandatory dependency has not been established.
+
+### Diagram A — Student discovery
+
+```mermaid
+flowchart LR
+    Student[Student]
+    subgraph LMS[Online Quiz LMS]
+      U21([UC-21 Search courses])
+      U22([UC-22 Search learning content])
+      U23([UC-23 Filter available quizzes])
+    end
+    Student --- U21
+    Student --- U22
+    Student --- U23
+```
+
+### Diagram B — Results and announcements
+
+```mermaid
+flowchart LR
+    Student[Student]
+    Admin[Admin]
+    subgraph LMS[Online Quiz LMS]
+      U24S([UC-24S Filter personal results])
+      U24A([UC-24A Filter all results])
+      U25([UC-25 Search announcements])
+    end
+    Student --- U24S
+    Admin --- U24A
+    Student --- U25
+    Admin --- U25
+```
+
+### IEEE-style use case descriptions — review drafts
+
+#### UC-21: Search courses
+- **Related requirement / primary actor:** FR-21 / Student. **Trigger:** Student opens the catalog or submits a keyword.
+- **Preconditions:** Authenticated Student. **Main flow:** (1) Student opens the course catalog. (2) Student may enter a keyword. (3) System normalizes it and queries active course titles/descriptions. (4) System presents matching active courses.
+- **Alternative/exception flows:** A blank term returns active courses; no match displays the empty state. Inactive courses are not returned.
+- **Postcondition:** Catalog records are unchanged. **Evidence:** `tests/test_bonus_search.py::test_fr21_*`.
+
+#### UC-22: Search learning content
+- **Related requirement / primary actor:** FR-22 / Student. **Trigger:** Student opens content search and enters a keyword.
+- **Preconditions:** Authenticated Student. **Main flow:** (1) Student enters a keyword. (2) System searches topic titles/text and resource titles within active courses. (3) System displays results with hierarchy and links. (4) Student may open an allowed item.
+- **Alternative/exception flows:** A blank term prompts for a keyword; no match displays the empty state. Inactive-course results are excluded.
+- **Postcondition:** Search does not modify content. Access to the selected resource remains subject to the normal active-course check. **Evidence:** `test_fr22_*`.
+
+#### UC-23: Filter quizzes
+- **Related requirement / primary actor:** FR-23 / Student. **Trigger:** Student opens the quiz list or changes its filters.
+- **Preconditions:** Authenticated Student. **Main flow:** (1) Student selects an optional search term, course, and/or state. (2) System checks that Student's expired attempts. (3) System obtains published quizzes in active courses and determines the Student's state for each. (4) System displays matching entries.
+- **Alternative/exception flows:** No matches display an empty state; an invalid state is ignored. Starting/resuming still goes through server-side authorization, publication, and attempt-limit checks. Scheduled start/end windows are not yet implemented.
+- **Postcondition:** No attempt is started by the filter. Expired attempts may be finalized during the list request. **Evidence:** `test_fr23_*`.
+
+#### UC-24S: Filter personal results
+- **Related requirement / primary actor:** FR-24 / Student. **Trigger:** Student opens results or submits a filter.
+- **Preconditions:** Authenticated Student. **Main flow:** (1) Student supplies an optional quiz/course search and status. (2) System checks expired attempts belonging to that Student. (3) System queries only that Student's finalized attempts. (4) System displays matching rows while enforcing score visibility.
+- **Alternative/exception flows:** No match displays the empty state; hidden scores remain hidden and another Student's results are not listed.
+- **Postcondition:** Filtering does not directly edit a result; expired attempts can be finalized. **Evidence:** `test_fr24_student_*`.
+
+#### UC-24A: Filter all results
+- **Related requirement / primary actor:** FR-24 / Admin. **Trigger:** Admin opens results or submits a filter.
+- **Preconditions:** Authenticated Admin. **Main flow:** (1) Admin enters a quiz/student term or selects a quiz/status. (2) System checks expired attempts. (3) System retrieves matching finalized attempts. (4) System displays rows and existing statistics.
+- **Alternative/exception flows:** No matches display the empty state. Students do not receive the Admin view.
+- **Postcondition:** Filtering does not directly edit a result; expired attempts can be finalized. **Evidence:** `test_fr24_admin_*`.
+
+#### UC-25: Search announcements
+- **Related requirement / primary actors:** FR-25 / Student or Admin. **Trigger:** User opens announcements or submits a search.
+- **Preconditions:** Authenticated user. **Main flow:** (1) User enters optional text; an Admin may also select status. (2) System searches announcement title/message. (3) System displays matches scoped to the user's role.
+- **Alternative/exception flows:** No match displays an empty state. A Student-supplied status does not expose draft announcements; only Admin can filter by status.
+- **Postcondition:** Announcement records are unchanged by search. **Evidence:** `test_fr25_*`.
