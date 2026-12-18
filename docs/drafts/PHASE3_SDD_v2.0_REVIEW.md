@@ -12,7 +12,7 @@ CSAI 203 — Fall 2026 — Introduction to Software Engineering
 
 **Project:** Online Quiz & Learning Management System
 
-**Team number:** Not supplied; ask the teaching team for an accepted alternative
+**Team number:** 1 (as supplied by the representative)
 
 **Team members:** Omar Ali Ahmed — 202508054 (representative); Omar Mohammed Abdul Khaliq Abdou — 202510845; Alshimaa Hesham Hessin Abdelrhman — 202510194; Karen Ashraf Ragi Melad — 202507368
 
