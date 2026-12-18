@@ -59,10 +59,11 @@ class AttemptService:
         return count
 
     @staticmethod
-    def available_quizzes(student):
+    def available_quizzes(student, search=None, course_id=None, state=None):
         GradingService.finalize_expired_for_student(student.user_id)
+        state_filter = state if state in ('AVAILABLE', 'IN_PROGRESS', 'COMPLETED') else None
         rows = []
-        for quiz in quiz_repository.list_published_active():
+        for quiz in quiz_repository.list_published_active(search, course_id):
             used = attempt_repository.count_for_student_quiz(student.user_id, quiz.quiz_id)
             running = attempt_repository.in_progress(student.user_id, quiz.quiz_id)
             on_hold = False
@@ -70,13 +71,18 @@ class AttemptService:
             if running:
                 on_hold = bool(running.paused_at)
                 remaining = AttemptService.remaining_seconds(running)
+            left = max(quiz.attempt_limit - used, 0)
+            quiz_state = 'IN_PROGRESS' if running else ('AVAILABLE' if left > 0 else 'COMPLETED')
+            if state_filter and quiz_state != state_filter:
+                continue
             rows.append({
                 'quiz': quiz,
                 'used': used,
-                'left': max(quiz.attempt_limit - used, 0),
+                'left': left,
                 'running': running,
                 'on_hold': on_hold,
                 'remaining': remaining,
+                'state': quiz_state,
             })
         return rows
 
@@ -180,10 +186,10 @@ class AttemptService:
         return attempt
 
     @staticmethod
-    def results_for_student(student):
+    def results_for_student(student, search=None, status=None):
         GradingService.finalize_expired_for_student(student.user_id)
         rows = []
-        for attempt in attempt_repository.list_finalized_for_student(student.user_id):
+        for attempt in attempt_repository.list_finalized_for_student(student.user_id, search, status):
             visible = attempt.quiz.result_visibility == 'AFTER_SUBMISSION'
             rows.append({'attempt': attempt, 'visible': visible})
         return rows
@@ -223,9 +229,9 @@ class AttemptService:
         return attempt, rows
 
     @staticmethod
-    def results_for_admin(quiz_id=None):
+    def results_for_admin(quiz_id=None, search=None, status=None):
         GradingService.finalize_all_expired()
-        return attempt_repository.list_finalized(quiz_id)
+        return attempt_repository.list_finalized(quiz_id, search, status)
 
     @staticmethod
     def quiz_statistics():

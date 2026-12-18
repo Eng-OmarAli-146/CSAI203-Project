@@ -28,6 +28,9 @@
   <a class="side-link{% if ep.startswith('student_bp.course') or ep.startswith('student_bp.topic') or ep.startswith('student_bp.resource') %} active{% endif %}" href="{{ url_for('student_bp.courses_list') }}">
     <i class="bi bi-journal-richtext"></i><span>Courses</span>
   </a>
+  <a class="side-link{% if ep == 'student_bp.content_search' %} active{% endif %}" href="{{ url_for('student_bp.content_search') }}">
+    <i class="bi bi-search"></i><span>Search content</span>
+  </a>
   <a class="side-link{% if ep.startswith('quiz_bp.') %} active{% endif %}" href="{{ url_for('quiz_bp.index') }}">
     <i class="bi bi-patch-question"></i><span>Available Quizzes</span>
   </a>

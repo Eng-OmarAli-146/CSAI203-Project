@@ -1,6 +1,8 @@
+from sqlalchemy import or_
 from app.models.course import Course
 from app.models.quiz import Quiz
 from app.repositories.base_repository import BaseRepository
+from app.utils.search import contains_pattern, normalize_search_term
 
 
 class QuizRepository(BaseRepository):
@@ -26,7 +28,14 @@ class QuizRepository(BaseRepository):
     def list_all(self):
         return self.db.query(Quiz).order_by(Quiz.quiz_id.desc()).all()
 
-    def list_published_active(self):
+    def list_published_active(self, search=None, course_id=None):
         query = self.db.query(Quiz).join(Course)
         query = query.filter(Quiz.status == 'PUBLISHED', Course.status == 'ACTIVE')
+        if course_id:
+            query = query.filter(Quiz.course_id == course_id)
+        term = normalize_search_term(search)
+        if term:
+            pattern = contains_pattern(term)
+            query = query.filter(or_(Quiz.title.ilike(pattern, escape='\\'),
+                                     Course.title.ilike(pattern, escape='\\')))
         return query.order_by(Quiz.quiz_id).all()

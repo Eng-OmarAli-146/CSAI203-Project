@@ -1,6 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 from app.repositories.repository_factory import RepositoryFactory
+from app.services.grading_strategies import strategy_for
 from app.utils.helpers import now
 
 attempt_repository = RepositoryFactory.get_repository('attempt')
@@ -16,11 +17,8 @@ class GradingService:
 
         total = Decimal('0.00')
         for answer in attempt.answers:
-            option = answer.selected_option
-            if option is not None and option.is_correct:
-                answer.is_correct = True
-            else:
-                answer.is_correct = False
+            strategy = strategy_for(answer.question.question_type)
+            answer.is_correct = strategy.is_correct(answer)
             if answer.is_correct:
                 total += points.get(answer.question_id, Decimal('0.00'))
         attempt.score = total

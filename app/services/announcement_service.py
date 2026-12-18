@@ -10,12 +10,12 @@ announcement_repository = RepositoryFactory.get_repository('announcement')
 class AnnouncementService:
 
     @staticmethod
-    def list_all():
-        return announcement_repository.list_all()
+    def list_all(search=None, status=None):
+        return announcement_repository.list_all(search, status)
 
     @staticmethod
-    def list_published():
-        return announcement_repository.list_published()
+    def list_published(search=None):
+        return announcement_repository.list_published(search)
 
     @staticmethod
     def get(announcement_id):
