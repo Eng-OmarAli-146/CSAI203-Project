@@ -1,12 +1,37 @@
 # Bonus Work Report — v2.0
 
+## Cover information — team verification required
+
+Zewail City of Science, Technology and Innovation
+
+University of Science and Technology
+
+School of Computational Sciences and Artificial Intelligence
+
+CSAI 203 — Fall 2026 — Introduction to Software Engineering
+
+**Project:** Online Quiz & Learning Management System
+
+**Team number:** Not supplied; ask the teaching team for an accepted alternative
+
+**Team members:** Omar Ali Ahmed — 202508054 (representative); Omar Mohammed Abdul Khaliq Abdou — 202510845; Alshimaa Hesham Hessin Abdelrhman — 202510194; Karen Ashraf Ragi Melad — 202507368
+
+**Representative contact email:** To be supplied by team
+
+**Submission date:** To be supplied by team
+
+
+
+> Working material for team review, not an approved submission. The course guide (p.13) prohibits directly copying AI-generated content into course deliverables; the team must independently prepare its own final work in accordance with instructor guidance.
+
+
 **Project:** Online Quiz & Learning Management System  
 **Course:** CSAI 203 — Introduction to Software Engineering  
 **Version:** 2.0 review draft  
 **Prepared:** 2026-12-18  
 **Status:** Working draft — not an approved course submission
 
-> The repository summary of the course guide says the optional bonus covers Blueprints, Factory, Repository, two additional patterns, five new functional requirements with SRS/Design v2, integration tests, and coverage. The referenced source file `CSAI203_Course Project_2026.docx.pdf` is not present in this checkout, so its exact page structure, wording, and formatting could not be verified. This draft follows the categories preserved in `docs/PROJECT_VS_COURSE_REPORT_AR.md`; the team must compare it with the actual guide and course policy before approval.
+> Course guide pages 8–10 require a checklist, pattern justification and trade-offs, updated class and sequence diagrams, and GitHub Actions coverage evidence. This working review is not an approved submission; use the guide and team review before preparing a final report.
 
 ## 1. Scope and summary
 
@@ -31,7 +56,7 @@ The original SRS baseline has FR-01–FR-20. `docs/drafts/SRS_v2.0_REVIEW.md` pr
 | FR-24 — Result History Filters | Students filter only their own results; Admins filter finalized rows by quiz, student, and status. | `result_bp.py`, `AttemptService`, `AttemptRepository`, result templates |
 | FR-25 — Announcement Search | Both roles search title/message; Admins may filter status; Students always receive published-only rows. | `announcement_bp.py`, `AnnouncementService`, `AnnouncementRepository`, `announcements.html` |
 
-Search terms are trimmed, limited to 120 characters, and SQL wildcard symbols are escaped. Filters are read-only. Server-side visibility, role, course, and ownership checks are retained.
+Search terms are trimmed, limited to 120 characters, and SQL wildcard symbols are escaped. Filters do not directly edit the lists; quiz/result requests can also finalize expired attempts. Server-side visibility, role, course, and ownership checks are retained.
 
 ## 3. Phase 3 Design Document v2.0
 
@@ -76,18 +101,18 @@ Local verification on Python 3.11.2 in the repository environment:
 | Complete test suite with coverage (`python -m pytest --cov=app --cov-report=term -q`) | **210 passed** in 98.20 seconds |
 | Full application statement coverage | **94%** (2,312 statements; 130 missed) |
 
-These are local results, not a GitHub Actions run. Coverage measures executed statements; it is not proof of complete acceptance, all security properties, production performance, usability, or all race conditions. The repository workflow `.github/workflows/core-checks.yml` now runs the complete suite, measures coverage across `app`, and builds a Docker image. No GitHub Actions run on this unpushed working snapshot is claimed.
+These numbers are reported by the earlier local run and were not rerun for this document review. Coverage measures executed statements; it is not proof of complete acceptance or of the required CI controller/repository coverage threshold. The workflow `.github/workflows/core-checks.yml` runs the complete suite with `--cov=app` and builds a Docker image. GitHub Actions run [50363176573](https://github.com/Eng-OmarAli-146/CSAI203-Project/actions/runs/50363176573) succeeded on main commit `0af40e793f921cc2ade02873bde6f72e2be5b99f`; its logs could not be retrieved during this review, so no CI coverage percentage is asserted. The course guide requires a screenshot and summary proving at least 80% across controllers and repositories.
 
 ## 6. GitHub and branch status
 
-Changes were prepared on the active checkout `arena/fa659ee3-csai203-project`. No additional bonus branches or bonus pull requests are represented in this report, and no claim is made that branch/PR requirements in the course guide are satisfied. Confirm the official workflow, branch naming, PR retention, and integration rules with the team and actual course PDF.
+PR [#18](https://github.com/Eng-OmarAli-146/CSAI203-Project/pull/18) merged bonus implementation from the retained branch `bouns` into main. Main commit `0af40e793f921cc2ade02873bde6f72e2be5b99f` includes that work and passed GitHub Actions. The branch is not clearly prefixed `bonus/` as in the course guide; whether the instructor accepts the existing name and history must be confirmed. The guide says dedicated bonus branches are mandatory and branches must be retained; do not delete or rewrite history to address this. Team contribution and individual evaluation remain separate questions.
 
 ## 7. Known gaps and review actions
 
 1. The original FR-14 still requires quiz availability windows and date-order validation. The current model/UI do not implement scheduled start/end fields; the new FRs do not resolve this baseline gap.
 2. Search lists are unpaginated; normal-load performance targets remain unmeasured.
 3. No new database migration is required, but deployment-scale search performance has not been tested.
-4. Exact course-guide report structure, font, length, naming, cover, rubric wording, branch rules, and submission path need verification against the missing PDF.
+4. The guide specifies an official cover, report checklist, pattern trade-offs, UML, and screenshot plus summary of CI coverage. Complete the missing evidence, confirm the Team ID/contact, and prepare the PDF using the guide’s naming convention.
 5. The original Phase 3 PDF and SRS source remain unchanged. Team/instructor review and any required team-authored revisions are pending.
 6. This report does not fabricate team identities, contribution percentages, Moodle status, CI status, usability data, or instructor acceptance.
 
@@ -105,3 +130,367 @@ Changes were prepared on the active checkout `arena/fa659ee3-csai203-project`. N
 - `CSAI203_Phase3_Design_Document_Flask.pdf` — original Phase 3 SDD.
 - `docs/PROJECT_VS_COURSE_REPORT_AR.md` — repository record of the previously extracted bonus categories; not a replacement for the course guide PDF.
 - `tests/` — automated verification for the current code snapshot.
+
+## 10. Guide-aligned checklist — items for team verification
+
+| Bonus item | Observed in code / documents | Status for claim |
+|---|---|---|
+| 1A Blueprints | Domain blueprints registered by `create_app` | Present; diagrams, trade-offs and defense required. |
+| 1B App Factory | `app.create_app(config_class=Config)` initializes extensions and registers blueprints; production/testing configs exist | Present; confirm isolation and guide wording. |
+| 1C Repository | Database repository classes and factory exist | Partial verification: file writes/deletes remain in `ContentService`, and PDF sending is in `UploadedPdfAdapter`; guide asks for all database/file I/O behind repositories. Do not claim full compliance without review. |
+| 1D Two patterns | Strategy and Adapter in `app/services/`; singleton wrapper also exists | Implemented candidates; verify architectural justification and diagrams for claimed patterns. |
+| 2 Requirements evolution | FR-21–25, implementation/tests, draft SRS and design | Work present; final team-prepared PDFs, two use case diagrams/descriptions and pattern-aligned diagrams require verification. |
+| 3 Integration and coverage | Flask test-client tests and CI workflow exist; run succeeded | CI screenshot and numerical controller/repository coverage evidence still required. |
+
+## 11. Updated diagram extracts for the report
+
+The following embeds the detailed class diagram and selected sequence diagrams from the design review, rather than relying on a file link alone. Blueprint route boxes represent function groups, not Python classes. The team must independently verify and prepare all submitted diagrams; these are review materials.
+
+## 3. Updated MVC class diagram
+
+The diagram groups route functions by their actual Blueprint module; a grouped route box is not a separate Python class. Domain entities are SQLAlchemy models. Multiplicities are shown on model associations, while service/repository arrows represent dependencies.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class StudentRoutes {
+      <<Blueprint functions: student_bp>>
+      courses_list()
+      content_search()
+      course_view(course_id)
+      topic_view(topic_id)
+      resource_open(resource_id)
+    }
+    class QuizRoutes {
+      <<Blueprint functions: quiz_bp>>
+      index()
+      quiz_new()
+      quiz_edit(quiz_id)
+    }
+    class AttemptRoutes {
+      <<Blueprint functions: attempt_bp>>
+      start(quiz_id)
+      attempt_page(attempt_id)
+      save(attempt_id)
+      hold(attempt_id)
+      submit(attempt_id)
+    }
+    class ResultRoutes {
+      <<Blueprint functions: result_bp>>
+      index()
+      detail(attempt_id)
+      release(quiz_id)
+    }
+    class AnnouncementRoutes {
+      <<Blueprint functions: announcement_bp>>
+      index()
+      announcement_new()
+      announcement_edit(id)
+    }
+
+    class CourseService {
+      +list_active(search)
+      +get_active_course(course_id)
+    }
+    class ContentService {
+      +search_student_content(search)
+      +get_topic_for_student(topic_id)
+      +get_resource_for_student(resource_id)
+    }
+    class AttemptService {
+      +available_quizzes(student, search, course_id, state)
+      +results_for_student(student, search, status)
+      +results_for_admin(quiz_id, search, status)
+      +start_quiz(student, quiz_id)
+      +submit(attempt_id, student, answers)
+    }
+    class GradingService {
+      +grade(attempt)
+      +finalize(attempt, status, finished_at)
+      +finalize_if_expired(attempt, grace)
+    }
+    class AnnouncementService {
+      +list_all(search, status)
+      +list_published(search)
+    }
+
+    class GradingStrategy {
+      <<abstract>>
+      +is_correct(answer)*
+    }
+    class MultipleChoiceGradingStrategy {
+      +is_correct(answer)
+    }
+    class TrueFalseGradingStrategy {
+      +is_correct(answer)
+    }
+    class ResourceAdapter {
+      <<abstract>>
+      +open(resource)*
+    }
+    class UploadedPdfAdapter {
+      +open(resource)
+    }
+    class ExternalUrlAdapter {
+      +open(resource)
+    }
+    class ResourceAccessAdapter {
+      +open(resource)$
+    }
+
+    class RepositoryFactory {
+      +get_repository(entity_type)$
+    }
+    class BaseRepository {
+      +add(obj)
+      +delete(obj)
+      +commit()
+      +rollback()
+    }
+    class DatabaseConnection {
+      +get_session()
+      +get_engine()
+    }
+    class CourseRepository {
+      +list_active(search)
+    }
+    class ContentRepository {
+      +search_student_content(search)
+    }
+    class QuizRepository {
+      +list_published_active(search, course_id)
+    }
+    class AttemptRepository {
+      +list_finalized_for_student(id, search, status)
+      +list_finalized(quiz_id, search, status)
+    }
+    class AnnouncementRepository {
+      +list_all(search, status)
+      +list_published(search)
+    }
+
+    class User {
+      user_id
+      name
+      email
+      role
+      is_active
+    }
+    class Course {
+      course_id
+      title
+      description
+      status
+    }
+    class Chapter {
+      chapter_id
+      course_id
+      title
+      display_order
+    }
+    class Topic {
+      topic_id
+      chapter_id
+      title
+      content
+      display_order
+    }
+    class LearningResource {
+      resource_id
+      topic_id
+      title
+      resource_type
+      location
+    }
+    class Question {
+      question_id
+      question_text
+      question_type
+      points
+    }
+    class QuestionOption {
+      option_id
+      question_id
+      option_text
+      is_correct
+    }
+    class Quiz {
+      quiz_id
+      course_id
+      title
+      status
+      attempt_limit
+      result_visibility
+    }
+    class QuizQuestion {
+      quiz_id
+      question_id
+      display_order
+      points
+    }
+    class QuizAttempt {
+      attempt_id
+      student_id
+      quiz_id
+      status
+      deadline_at
+      submitted_at
+      score
+      paused_at
+    }
+    class StudentAnswer {
+      answer_id
+      attempt_id
+      question_id
+      selected_option_id
+      is_correct
+    }
+    class Announcement {
+      announcement_id
+      admin_id
+      title
+      message
+      status
+    }
+
+    StudentRoutes --> CourseService
+    StudentRoutes --> ContentService
+    StudentRoutes --> ResourceAccessAdapter
+    QuizRoutes --> AttemptService
+    AttemptRoutes --> AttemptService
+    ResultRoutes --> AttemptService
+    AnnouncementRoutes --> AnnouncementService
+    AttemptService --> GradingService
+    GradingService --> GradingStrategy : selects by question_type
+    MultipleChoiceGradingStrategy ..|> GradingStrategy
+    TrueFalseGradingStrategy ..|> GradingStrategy
+    ResourceAccessAdapter --> ResourceAdapter : delegates
+    UploadedPdfAdapter ..|> ResourceAdapter
+    ExternalUrlAdapter ..|> ResourceAdapter
+
+    CourseService --> CourseRepository
+    ContentService --> ContentRepository
+    AttemptService --> QuizRepository
+    AttemptService --> AttemptRepository
+    AnnouncementService --> AnnouncementRepository
+    RepositoryFactory ..> BaseRepository : constructs concrete repository
+    CourseRepository --|> BaseRepository
+    ContentRepository --|> BaseRepository
+    QuizRepository --|> BaseRepository
+    AttemptRepository --|> BaseRepository
+    AnnouncementRepository --|> BaseRepository
+    BaseRepository --> DatabaseConnection
+
+    CourseRepository ..> Course
+    ContentRepository ..> Chapter
+    ContentRepository ..> Topic
+    ContentRepository ..> LearningResource
+    QuizRepository ..> Quiz
+    AttemptRepository ..> QuizAttempt
+    AttemptRepository ..> StudentAnswer
+    AnnouncementRepository ..> Announcement
+
+    Course "1" --> "0..*" Chapter : contains
+    Chapter "1" --> "0..*" Topic : contains
+    Topic "1" --> "0..*" LearningResource : provides
+    Course "1" --> "0..*" Quiz : offers
+    Quiz "1" --> "0..*" QuizAttempt : has attempts
+    User "1" --> "0..*" QuizAttempt : student
+    QuizAttempt "1" --> "0..*" StudentAnswer : records
+    Quiz "1" --> "0..*" QuizQuestion : includes
+    Question "1" --> "0..*" QuizQuestion : reused through
+    Question "1" --> "2..*" QuestionOption : options
+    User "1" --> "0..*" Announcement : admin
+```
+
+### 4.5 Submit, timeout, and strategy-based grading (baseline flow + Strategy)
+
+```mermaid
+sequenceDiagram
+    actor Student
+    participant Route as attempt_bp.submit
+    participant Attempt as AttemptService.submit
+    participant Grading as GradingService.finalize / grade
+    participant Registry as strategy_for(question_type)
+    participant Strategy as MCQ or TrueFalse strategy
+    participant Repo as AttemptRepository
+    participant DB as SQLAlchemy / SQLite
+
+    Student->>Route: POST /attempt/{id}/submit (answers/time_over)
+    Route->>Attempt: submit(id, current_user, parsed answers)
+    Attempt->>Attempt: verify owner/state/deadline and persist allowed answers
+    Attempt->>Grading: finalize(attempt, status)
+    loop each saved answer
+        Grading->>Registry: resolve answer.question.question_type
+        Registry-->>Grading: concrete GradingStrategy
+        Grading->>Strategy: is_correct(answer)
+        Strategy-->>Grading: correctness from stored option
+    end
+    Grading->>Grading: calculate total from quiz-specific points
+    Grading->>Repo: commit finalized status, score, and answer flags
+    Repo->>DB: COMMIT
+    DB-->>Route: finalized attempt
+    Route-->>Student: redirect to permitted result/history view
+```
+
+### 4.11 Open a PDF or external URL resource (Adapter)
+
+```mermaid
+sequenceDiagram
+    actor Student
+    participant Route as student_bp.resource_open
+    participant Content as ContentService.get_resource_for_student
+    participant Access as ResourceAccessAdapter.open
+    participant Adapter as UploadedPdfAdapter or ExternalUrlAdapter
+    participant Browser as Flask response / Browser
+
+    Student->>Route: GET /student/resources/{id}/open
+    Route->>Content: load resource and verify active course
+    Content-->>Route: permitted resource
+    Route->>Access: open(resource)
+    alt PDF resource
+        Access->>Adapter: UploadedPdfAdapter.open(resource)
+        Adapter-->>Browser: send_from_directory(upload folder, stored filename)
+    else URL resource
+        Access->>Adapter: ExternalUrlAdapter.open(resource)
+        Adapter->>Adapter: allow HTTP(S), hostname; reject credentials/invalid URL
+        Adapter-->>Browser: redirect to external URL
+    end
+```
+
+### Application factory and Blueprint startup
+
+```mermaid
+sequenceDiagram
+    participant Caller as Application entry point
+    participant Factory as create_app(config_class)
+    participant App as Flask app
+    participant Ext as Flask extensions
+    participant Routes as Domain Blueprints
+    Caller->>Factory: create_app(config_class)
+    Factory->>App: create app and load config
+    Factory->>Ext: init_app(app)
+    Factory->>App: initialize / upgrade database in app context
+    Factory->>Routes: import Blueprints
+    Factory->>App: register domain Blueprints
+    Factory-->>Caller: configured app
+```
+
+## 12. Architecture pattern justification — review notes
+
+- **1A Blueprints:** The factory registers authentication, Admin, Student, quiz, attempt, result and announcement blueprints. Domain-based routing improves navigation and separation of responsibilities; trade-offs include cross-module dependencies and the need for consistent authentication and shared error handling. Evidence: `app/__init__.py`, `app/blueprints/`.
+- **1B Application Factory:** `create_app(config_class=Config)` loads configuration, initializes extensions, creates/upgrades database tables within an app context, and registers blueprints. It permits test configurations and multiple application instances; initialization and migration side effects need care in deployment and testing. Evidence: `app/__init__.py`, `config.py`, `tests/test_factory.py`.
+- **1C Repository:** Concrete repositories encapsulate many SQLAlchemy queries; `RepositoryFactory` selects repository types. This centralizes queries and helps isolate persistence, but adds interfaces and indirection. It is not yet established that all storage I/O meets the guide's strict boundary: content uploads and deletes remain in `ContentService`, and serving PDF files is delegated to an adapter rather than a repository.
+- **1D Strategy and Adapter:** See section 4 for concrete classes, interactions, benefits and trade-offs. `DatabaseConnection` is a singleton wrapper, but Flask-SQLAlchemy controls the underlying session/engine lifecycle; do not equate the wrapper with one global DB connection.
+
+## 13. Submission naming and cover check
+
+The course guide pp. 9–10 and 15–16 requires the official cover and exact names below. `TeamID` and contact email are not confirmed, and must not be guessed:
+
+- `CSAI203_BonusReport_TeamID_202508054.pdf`
+- `CSAI203_SRS_v2_TeamID_202508054.pdf`
+- `CSAI203_Design_v2_TeamID_202508054.pdf`
+- `CSAI203_Bonus_TeamID_202508054.zip`
+
+The representative says there is no team number; ask the instructor/TA what to use. The bonus ZIP is a separate Moodle bonus submission and must include the bonus-integrated source and tests matching the repository bonus state. The independent team-authored PDFs and CI evidence are not yet prepared or approved. The team must follow the guide's academic-integrity rule when preparing its final submission.

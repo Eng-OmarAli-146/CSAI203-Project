@@ -1,5 +1,30 @@
 # Phase 3 — Software Design Document v2.0
 
+## Cover information — team verification required
+
+Zewail City of Science, Technology and Innovation
+
+University of Science and Technology
+
+School of Computational Sciences and Artificial Intelligence
+
+CSAI 203 — Fall 2026 — Introduction to Software Engineering
+
+**Project:** Online Quiz & Learning Management System
+
+**Team number:** Not supplied; ask the teaching team for an accepted alternative
+
+**Team members:** Omar Ali Ahmed — 202508054 (representative); Omar Mohammed Abdul Khaliq Abdou — 202510845; Alshimaa Hesham Hessin Abdelrhman — 202510194; Karen Ashraf Ragi Melad — 202507368
+
+**Representative contact email:** To be supplied by team
+
+**Submission date:** To be supplied by team
+
+
+
+> Working material for team review, not an approved submission. The course guide (p.13) prohibits directly copying AI-generated content into course deliverables; the team must independently prepare its own final work in accordance with instructor guidance.
+
+
 **Project:** Online Quiz & Learning Management System  
 **Course:** CSAI 203 — Introduction to Software Engineering  
 **Version:** 2.0 review draft  
@@ -643,5 +668,25 @@ FR-21–FR-25 use existing fields and add no schema migration. Search uses case-
 
 1. The original SRS FR-14 requires quiz availability periods and date-order validation. The current quiz model/creation UI still lack scheduled start/end fields; this v2.0 design does **not** claim the gap is fixed.
 2. Search-result pagination and performance under agreed normal load have not been implemented or measured.
-3. The exact official bonus-report structure cannot be independently checked here because the referenced course-rubric PDF is absent from the repository; `docs/PROJECT_VS_COURSE_REPORT_AR.md` records the previously extracted bonus categories. Verify with the actual PDF.
+3. The course guide pp. 8–10 requires the updated class and new sequence diagram to show the architecture and patterns claimed under 1A–1D. The team should verify that these diagrams accurately and completely show every claimed pattern and interaction, then prepare its own PDF.
 4. This is an implementation-aligned design review, not a team/instructor acceptance. The team must check all UML names, multiplicities, page limits, covers, formatting, and course AI/authorship policy.
+
+## 8. Application factory and Blueprint startup interaction (review)
+
+```mermaid
+sequenceDiagram
+    participant Caller as Application entry point
+    participant Factory as create_app(config_class)
+    participant App as Flask app
+    participant Extensions as db / csrf / login_manager
+    participant Blueprint as Domain Blueprints
+    Caller->>Factory: create_app(config_class)
+    Factory->>App: Flask(__name__); load config
+    Factory->>Extensions: init_app(app)
+    Factory->>App: create tables / upgrade database in app context
+    Factory->>Blueprint: import domain Blueprint instances
+    Factory->>App: register_blueprint for each domain
+    Factory-->>Caller: configured app
+```
+
+`create_app` accepts a configuration class, not the literal `config_name` signature in the guide. It initializes the database schema in the application context; verify whether the instructor considers this sufficient isolation. `RepositoryFactory` is a separate factory for repositories, not the Flask application factory. The `DatabaseConnection` wrapper is a singleton, but the SQLAlchemy extension/session lifecycle remains managed by Flask-SQLAlchemy. File I/O in `ContentService` and `UploadedPdfAdapter` means complete repository isolation is not yet established.
