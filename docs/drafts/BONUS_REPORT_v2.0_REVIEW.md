@@ -12,7 +12,7 @@ CSAI 203 — Fall 2026 — Introduction to Software Engineering
 
 **Project:** Online Quiz & Learning Management System
 
-**Team number:** Not supplied; ask the teaching team for an accepted alternative
+**Team number:** 1 (as supplied by the representative)
 
 **Team members:** Omar Ali Ahmed — 202508054 (representative); Omar Mohammed Abdul Khaliq Abdou — 202510845; Alshimaa Hesham Hessin Abdelrhman — 202510194; Karen Ashraf Ragi Melad — 202507368
 
@@ -112,7 +112,7 @@ PR [#18](https://github.com/Eng-OmarAli-146/CSAI203-Project/pull/18) merged bonu
 1. The original FR-14 still requires quiz availability windows and date-order validation. The current model/UI do not implement scheduled start/end fields; the new FRs do not resolve this baseline gap.
 2. Search lists are unpaginated; normal-load performance targets remain unmeasured.
 3. No new database migration is required, but deployment-scale search performance has not been tested.
-4. The guide specifies an official cover, report checklist, pattern trade-offs, UML, and screenshot plus summary of CI coverage. Complete the missing evidence, confirm the Team ID/contact, and prepare the PDF using the guide’s naming convention.
+4. The guide specifies an official cover, report checklist, pattern trade-offs, UML, and screenshot plus summary of CI coverage. Complete the missing evidence and confirm the team-supplied number and contact with the team before submission.
 5. The original Phase 3 PDF and SRS source remain unchanged. Team/instructor review and any required team-authored revisions are pending.
 6. This report does not fabricate team identities, contribution percentages, Moodle status, CI status, usability data, or instructor acceptance.
 
@@ -454,7 +454,7 @@ sequenceDiagram
         Adapter-->>Browser: send_from_directory(upload folder, stored filename)
     else URL resource
         Access->>Adapter: ExternalUrlAdapter.open(resource)
-        Adapter->>Adapter: allow HTTP(S), hostname; reject credentials/invalid URL
+        Adapter->>Adapter: allow HTTP(S), hostname, reject credentials/invalid URL
         Adapter-->>Browser: redirect to external URL
     end
 ```
@@ -486,11 +486,11 @@ sequenceDiagram
 
 ## 13. Submission naming and cover check
 
-The course guide pp. 9–10 and 15–16 requires the official cover and exact names below. `TeamID` and contact email are not confirmed, and must not be guessed:
+The course guide pp. 9–10 and 15–16 requires the official cover and the naming pattern below. The representative supplied team number 1 and the contact email; verify the exact Team ID format with the teaching team:
 
-- `CSAI203_BonusReport_TeamID_202508054.pdf`
-- `CSAI203_SRS_v2_TeamID_202508054.pdf`
-- `CSAI203_Design_v2_TeamID_202508054.pdf`
-- `CSAI203_Bonus_TeamID_202508054.zip`
+- `CSAI203_BonusReport_Team1_202508054.pdf`
+- `CSAI203_SRS_v2_Team1_202508054.pdf`
+- `CSAI203_Design_v2_Team1_202508054.pdf`
+- `CSAI203_Bonus_Team1_202508054.zip`
 
-The representative says there is no team number; ask the instructor/TA what to use. The bonus ZIP is a separate Moodle bonus submission and must include the bonus-integrated source and tests matching the repository bonus state. The independent team-authored PDFs and CI evidence are not yet prepared or approved. The team must follow the guide's academic-integrity rule when preparing its final submission.
+The representative requested team number 1; check whether the teaching team expects a particular Team ID format. The bonus ZIP is a separate Moodle bonus submission and must include the bonus-integrated source and tests matching the repository bonus state. The independent team-authored PDFs and CI evidence are not yet prepared or approved. The team must follow the guide's academic-integrity rule when preparing its final submission.
