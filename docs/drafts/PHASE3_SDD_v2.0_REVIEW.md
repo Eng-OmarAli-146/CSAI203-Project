@@ -16,7 +16,7 @@ CSAI 203 — Fall 2026 — Introduction to Software Engineering
 
 **Team members:** Omar Ali Ahmed — 202508054 (representative); Omar Mohammed Abdul Khaliq Abdou — 202510845; Alshimaa Hesham Hessin Abdelrhman — 202510194; Karen Ashraf Ragi Melad — 202507368
 
-**Representative contact email:** To be supplied by team
+**Representative contact email:** s-omar.abdelrahman15@zewailcity.edu.eg
 
 **Submission date:** To be supplied by team
 
