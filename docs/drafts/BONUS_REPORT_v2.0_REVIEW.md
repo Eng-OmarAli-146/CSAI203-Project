@@ -454,7 +454,7 @@ sequenceDiagram
         Adapter-->>Browser: send_from_directory(upload folder, stored filename)
     else URL resource
         Access->>Adapter: ExternalUrlAdapter.open(resource)
-        Adapter->>Adapter: allow HTTP(S), hostname; reject credentials/invalid URL
+        Adapter->>Adapter: allow HTTP(S), hostname, reject credentials/invalid URL
         Adapter-->>Browser: redirect to external URL
     end
 ```

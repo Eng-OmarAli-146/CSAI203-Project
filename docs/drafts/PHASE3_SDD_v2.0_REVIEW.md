@@ -35,7 +35,7 @@ CSAI 203 — Fall 2026 — Introduction to Software Engineering
 
 ## 1. Scope and system context
 
-The system is a server-rendered Flask application with Admin and Student roles. Browser requests reach Flask Blueprints; services apply authorization/business rules; repositories query SQLAlchemy models; SQLite stores application records. Jinja2 templates render HTML. The current search additions are read-only GET flows; they do not add database tables or alter existing entities.
+The system is a server-rendered Flask application with Admin and Student roles. Browser requests reach Flask Blueprints; services apply authorization/business rules; repositories query SQLAlchemy models; SQLite stores application records. Jinja2 templates render HTML. The search additions use GET filters and add no database tables. Quiz and results list requests may also finalize expired attempts as an existing side effect.
 
 The design retains the existing layered MVC structure and adds two focused pattern implementations:
 
@@ -357,11 +357,11 @@ sequenceDiagram
         Service->>Repo: add UserSession(token, expiry)
         Repo->>DB: INSERT session and commit
         Service-->>Route: user, token
-        Route->>Route: session['sid']; login_user(user)
+        Route->>Route: session['sid'], login_user(user)
         Route-->>User: redirect to role-appropriate home
     else invalid credentials / inactive account
         Service-->>Route: ValidationError (generic credential error)
-        Route-->>View: render login error; no session
+        Route-->>View: render login error, no session
     end
 ```
 
@@ -409,7 +409,7 @@ sequenceDiagram
     Route->>Route: @role_required('admin')
     Route->>Service: save_quiz(..., rows)
     Service->>QuestionRepo: load and validate selected questions
-    Service->>QuizRepo: lock existing quiz if editing; validate attempts
+    Service->>QuizRepo: lock existing quiz if editing, validate attempts
     Service->>QuizRepo: persist quiz and quiz_questions
     QuizRepo->>DB: commit transaction
     DB-->>Route: saved quiz / validation error
@@ -494,7 +494,7 @@ sequenceDiagram
     Route->>Route: normalize and bound search term
     Route->>Service: list_active(search)
     Service->>Repo: list_active(search)
-    Repo->>DB: SELECT ACTIVE courses; optional title/description match
+    Repo->>DB: SELECT ACTIVE courses, optional title/description match
     DB-->>Repo: matching active courses
     Repo-->>View: ordered course rows
     View-->>Student: matching cards or empty state
@@ -518,7 +518,7 @@ sequenceDiagram
     Repo->>DB: active-course topic title/text and resource-title queries
     DB-->>Repo: topic and resource matches with hierarchy
     Repo-->>View: separate topic/resource result lists
-    View-->>Student: contextual links; no inactive-course rows
+    View-->>Student: contextual links, no inactive-course rows
 ```
 
 ### 4.8 Search/filter the Student quiz list (FR-23)
@@ -546,7 +546,7 @@ sequenceDiagram
         Service->>Service: derive AVAILABLE, IN_PROGRESS, or COMPLETED
     end
     Service-->>View: rows matching Student-specific state
-    View-->>Student: filtered list; start/resume still server-validated
+    View-->>Student: filtered list, start/resume still server-validated
 ```
 
 ### 4.9 Filter Student or Admin result history (FR-24)
@@ -561,7 +561,7 @@ sequenceDiagram
     participant Repo as AttemptRepository
     participant DB as SQLAlchemy / SQLite
 
-    User->>View: submit q/status; Admin may also select quiz_id
+    User->>View: submit q/status, Admin may also select quiz_id
     View->>Route: GET /results/?q=...&status=...&quiz_id=...
     alt Student role
         Route->>Service: results_for_student(current_user, q, status)
@@ -589,7 +589,7 @@ sequenceDiagram
     participant Repo as AnnouncementRepository
     participant DB as SQLAlchemy / SQLite
 
-    User->>View: search title/message; Admin may select status
+    User->>View: search title/message, Admin may select status
     View->>Route: GET /announcements/?q=...&status=...
     alt Admin
         Route->>Service: list_all(search, status)
@@ -625,7 +625,7 @@ sequenceDiagram
         Adapter-->>Browser: send_from_directory(upload folder, stored filename)
     else URL resource
         Access->>Adapter: ExternalUrlAdapter.open(resource)
-        Adapter->>Adapter: allow HTTP(S), hostname; reject credentials/invalid URL
+        Adapter->>Adapter: allow HTTP(S), hostname, reject credentials/invalid URL
         Adapter-->>Browser: redirect to external URL
     end
 ```
@@ -681,7 +681,7 @@ sequenceDiagram
     participant Extensions as db / csrf / login_manager
     participant Blueprint as Domain Blueprints
     Caller->>Factory: create_app(config_class)
-    Factory->>App: Flask(__name__); load config
+    Factory->>App: Flask(__name__), load config
     Factory->>Extensions: init_app(app)
     Factory->>App: create tables / upgrade database in app context
     Factory->>Blueprint: import domain Blueprint instances
