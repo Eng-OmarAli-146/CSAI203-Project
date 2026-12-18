@@ -9,6 +9,7 @@ from app.models.learning_resource import LearningResource
 from app.repositories.repository_factory import RepositoryFactory
 from app.services.course_service import CourseService
 from app.utils.errors import NotFoundError, ValidationError
+from app.utils.search import normalize_search_term
 
 content_repository = RepositoryFactory.get_repository('content')
 
@@ -91,6 +92,10 @@ class ContentService:
         if topic.chapter.course.status != 'ACTIVE':
             raise NotFoundError('This course is unavailable.')
         return topic
+
+    @staticmethod
+    def search_student_content(search):
+        return content_repository.search_student_content(normalize_search_term(search))
 
     @staticmethod
     def next_topic_order(chapter_id):

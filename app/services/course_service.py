@@ -13,8 +13,8 @@ class CourseService:
         return course_repository.list_all()
 
     @staticmethod
-    def list_active():
-        return course_repository.list_active()
+    def list_active(search=None):
+        return course_repository.list_active(search)
 
     @staticmethod
     def get_course(course_id):

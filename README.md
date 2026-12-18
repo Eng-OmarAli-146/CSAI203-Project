@@ -2,10 +2,9 @@
 
 CSAI 203 | Zewail City of Science and Technology | Fall 2026
 
-A server-rendered Flask application that follows the *Software Requirements and Design Specification*.
-The Phase 4 core is **FR-01 to FR-12** (12 of the 20 requirements, the phase asks for at least 10).
-**FR-13 to FR-20** (quizzes, attempts, grading, results, announcements) are also built, ahead of the final phase.
-In the Phase 4 report list FR-13 to FR-20 as "implemented ahead of schedule" (or as deferred, as the team prefers).
+A server-rendered Flask application aligned with the original 20-requirement SRS baseline. The review-only SRS v2.0 draft adds **FR-21 to FR-25** for catalog/content discovery, quiz filters, result filters, and announcement search; the corresponding flows are implemented and integration-tested in this branch. The original SRS and Phase 3 PDFs remain unchanged.
+
+The Phase 4 core was **FR-01 to FR-12** (12 of the original 20 requirements). **FR-13 to FR-20** (quizzes, attempts, grading, results, announcements) were built ahead of that phase. For the proposed v2.0 bonus scope and its pending team/instructor review, see `docs/drafts/SRS_v2.0_REVIEW.md`, `docs/drafts/PHASE3_SDD_v2.0_REVIEW.md`, and `docs/drafts/BONUS_REPORT_v2.0_REVIEW.md`. These are working drafts, not approved course submissions.
 
 **Stack:** Python 3, Flask (Blueprints), Jinja2 + Bootstrap 5, Flask-Login, Flask-WTF (CSRF), Flask-SQLAlchemy, SQLite, pytest.
 
@@ -52,12 +51,13 @@ quiz_lms/
                                 creates them and each one takes its session from DatabaseConnection
     services/          MODEL  : business rules and validation (AuthService, UserService, CourseService,
                                 ContentService, QuestionService, QuizService, AttemptService,
-                                GradingService, AnnouncementService)
+                                GradingService + MCQ/TrueFalse Strategy, AnnouncementService,
+                                ResourceAccessAdapter for PDF/URL opening)
     blueprints/        CONTROLLER: auth_bp, admin_bp/, student_bp/, quiz_bp, attempt_bp, result_bp, announcement_bp
     templates/         VIEW   : Jinja2 + Bootstrap 5 (base.html, _sidebar.html, login.html, admin/, student/)
     static/            css/style.css, js/question_form.js, js/register_form.js, js/quiz_timer.js
     seeds/             sample data
-    utils/             role_required decorator, ValidationError / NotFoundError
+    utils/             role_required decorator, ValidationError / NotFoundError, bounded search helpers
   database/schema.sql  the 13 tables
   tests/               pytest: services, authorization and routes
 ```
@@ -97,6 +97,16 @@ Services raise `ValidationError`; the route shows the message with `flash()`.
 | FR-19 | Results and history for a Student | result_bp | AttemptService | student/results.html, result_detail.html | test_results.py |
 | FR-20 | Admin results and announcements | result_bp, announcement_bp | AttemptService, AnnouncementService | admin/results.html, announcements.html, admin/announcement_form.html | test_results.py, test_announcements.py |
 
+### SRS v2.0 additions — FR-21 to FR-25 (bonus review scope)
+
+| FR | Requirement | Controller | Service | Repository | Templates | Tests |
+|---|---|---|---|---|---|---|
+| FR-21 | Search active courses by title or description; inactive courses remain hidden | student_bp/courses.py | CourseService | CourseRepository | student/courses.html | test_bonus_search.py |
+| FR-22 | Search active-course topic titles/text and resource titles | student_bp/content.py | ContentService | ContentRepository | student/content_search.html | test_bonus_search.py |
+| FR-23 | Search published quizzes by quiz/course name and filter per-student state | quiz_bp | AttemptService | QuizRepository, AttemptRepository | student/quizzes.html | test_bonus_search.py |
+| FR-24 | Filter personal result history; Admin filters attempts by quiz, student, and status | result_bp | AttemptService | AttemptRepository | student/results.html, admin/results.html | test_bonus_search.py |
+| FR-25 | Search announcement title/message; Admin may filter status; Students see published only | announcement_bp | AnnouncementService | AnnouncementRepository | announcements.html | test_bonus_search.py |
+
 ## 5. Rules implemented from the SRS
 
 - Passwords are stored only as Werkzeug hashes. Login errors are always the same message (wrong password, unknown email, inactive account).
@@ -109,6 +119,7 @@ Services raise `ValidationError`; the route shows the message with `flash()`.
 
 ## 6. Design decisions
 
+- **Bonus design patterns:** grading delegates to interchangeable `MCQ` and `TRUE_FALSE` Strategy objects in `app/services/grading_strategies.py`; resource opening uses a common Adapter interface for uploaded PDFs and external URLs in `app/services/resource_access.py`. See `docs/drafts/BONUS_REPORT_v2.0_REVIEW.md` for rationale, trade-offs, and validation status.
 - **Hold and resume:** a Student can leave a running quiz at any time (**Hold quiz** button, or just closing the page). The timer stops, the answers stay saved, and when the Student comes back the clock continues from where it stopped.
   The server does this with one extra column, `quiz_attempts.paused_at` (it is not in the SRS schema): the time away is added to `deadline_at` on return. A quiz on hold never expires.
   Closing the page is detected by the browser (best effort); the **Hold quiz** button is the sure way. Old database files get the column automatically.

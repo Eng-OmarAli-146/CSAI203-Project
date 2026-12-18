@@ -6,6 +6,7 @@ from app.services.question_service import QuestionService
 from app.services.quiz_service import QuizService
 from app.utils.decorators import role_required
 from app.utils.errors import ValidationError
+from app.utils.search import normalize_search_term
 
 quiz_bp = Blueprint('quiz_bp', __name__, url_prefix='/quizzes')
 
@@ -15,7 +16,14 @@ quiz_bp = Blueprint('quiz_bp', __name__, url_prefix='/quizzes')
 def index():
     if current_user.role == 'ADMIN':
         return render_template('admin/quizzes.html', quizzes=QuizService.list_quizzes())
-    return render_template('student/quizzes.html', rows=AttemptService.available_quizzes(current_user))
+    search = normalize_search_term(request.args.get('q', ''))
+    course_id = request.args.get('course_id', type=int)
+    state = request.args.get('state', '')
+    rows = AttemptService.available_quizzes(current_user, search=search,
+                                            course_id=course_id, state=state)
+    return render_template('student/quizzes.html', rows=rows, search=search,
+                           course_id=course_id, state=state,
+                           courses=CourseService.list_active())
 
 
 def question_rows(quiz, questions):

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Search Learning Materials{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="mb-0">Search learning materials</h3>
+  <a class="btn btn-outline-secondary" href="{{ url_for('student_bp.courses_list') }}">Back to courses</a>
+</div>
+<form method="get" class="row g-2 mb-4" role="search" aria-label="Search active course content">
+  <div class="col-sm-9 col-lg-10">
+    <label class="visually-hidden" for="content-search">Search topics and resources</label>
+    <input id="content-search" class="form-control" type="search" name="q" maxlength="120"
+           placeholder="Search topic titles, lesson text, or resource titles" value="{{ search }}">
+  </div>
+  <div class="col-sm-3 col-lg-2 d-grid">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+  </div>
+</form>
+{% if not search %}
+<div class="alert alert-info">Enter a keyword to search topics, lesson text, and resource titles in active courses.</div>
+{% else %}
+<h5>Matching topics</h5>
+{% if topics %}
+<div class="list-group mb-4">
+  {% for topic in topics %}
+  <a class="list-group-item list-group-item-action" href="{{ url_for('student_bp.topic_view', topic_id=topic.topic_id) }}">
+    <div class="d-flex justify-content-between gap-3">
+      <strong>{{ topic.title }}</strong><span class="text-muted small">{{ topic.chapter.course.title }} &rsaquo; {{ topic.chapter.title }}</span>
+    </div>
+    {% if topic.content %}<div class="small text-muted mt-1">{{ topic.content|striptags|truncate(180) }}</div>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}<p class="text-muted">No topics matched.</p>{% endif %}
+
+<h5>Matching resources</h5>
+{% if resources %}
+<div class="list-group">
+  {% for resource in resources %}
+  <a class="list-group-item list-group-item-action" href="{{ url_for('student_bp.resource_open', resource_id=resource.resource_id) }}" target="_blank" rel="noopener noreferrer">
+    <div class="d-flex justify-content-between gap-3">
+      <strong>{{ resource.title }}</strong><span class="badge bg-dark">{{ resource.resource_type }}</span>
+    </div>
+    <small class="text-muted">{{ resource.topic.chapter.course.title }} &rsaquo; {{ resource.topic.chapter.title }} &rsaquo; {{ resource.topic.title }}</small>
+  </a>
+  {% endfor %}
+</div>
+{% else %}<p class="text-muted">No resources matched.</p>{% endif %}
+{% if not topics and not resources %}<div class="alert alert-info mt-3">No active-course content matches “{{ search }}”.</div>{% endif %}
+{% endif %}
+{% endblock %}

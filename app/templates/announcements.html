@@ -2,10 +2,28 @@
 {% from '_macros.html' import csrf %}
 {% block title %}Announcements{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between mb-3">
-  <h3>Announcements</h3>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Announcements</h3>
   {% if current_user.role == 'ADMIN' %}<a class="btn btn-primary" href="{{ url_for('announcement_bp.announcement_new') }}">New Announcement</a>{% endif %}
 </div>
+<form method="get" class="row g-2 mb-3" role="search" aria-label="Search announcements">
+  <div class="col-md-{% if current_user.role == 'ADMIN' %}6{% else %}9{% endif %}">
+    <label class="visually-hidden" for="announcement-search">Search announcements</label>
+    <input id="announcement-search" class="form-control" type="search" name="q" maxlength="120"
+           placeholder="Search title or message" value="{{ search }}">
+  </div>
+  {% if current_user.role == 'ADMIN' %}
+  <div class="col-md-3">
+    <label class="visually-hidden" for="announcement-status">Publication status</label>
+    <select id="announcement-status" class="form-select" name="status">
+      <option value="">All statuses</option>
+      <option value="DRAFT" {% if status == 'DRAFT' %}selected{% endif %}>Draft</option>
+      <option value="PUBLISHED" {% if status == 'PUBLISHED' %}selected{% endif %}>Published</option>
+    </select>
+  </div>
+  {% endif %}
+  <div class="col-md-{% if current_user.role == 'ADMIN' %}3{% else %}3{% endif %} d-grid"><button class="btn btn-outline-primary" type="submit">Search</button></div>
+</form>
 {% for a in announcements %}
 <div class="card mb-3">
   <div class="card-body">
@@ -24,6 +42,6 @@
   </div>
 </div>
 {% else %}
-<div class="alert alert-info">There are no announcements.</div>
+<div class="alert alert-info">{% if search or status %}No announcements match these filters. <a href="{{ url_for('announcement_bp.index') }}">Clear filters</a>.{% else %}There are no announcements.{% endif %}</div>
 {% endfor %}
 {% endblock %}

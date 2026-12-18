@@ -3,6 +3,30 @@
 {% block title %}Available Quizzes{% endblock %}
 {% block content %}
 <h3>Available Quizzes</h3>
+<form method="get" class="row g-2 mb-3" role="search" aria-label="Find quizzes">
+  <div class="col-md-4">
+    <label class="visually-hidden" for="quiz-search">Search quizzes</label>
+    <input id="quiz-search" class="form-control" type="search" name="q" maxlength="120"
+           placeholder="Quiz or course title" value="{{ search }}">
+  </div>
+  <div class="col-md-3">
+    <label class="visually-hidden" for="quiz-course">Course</label>
+    <select id="quiz-course" class="form-select" name="course_id">
+      <option value="">All courses</option>
+      {% for course in courses %}<option value="{{ course.course_id }}" {% if course_id == course.course_id %}selected{% endif %}>{{ course.title }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label class="visually-hidden" for="quiz-state">Quiz state</label>
+    <select id="quiz-state" class="form-select" name="state">
+      <option value="">All states</option>
+      <option value="AVAILABLE" {% if state == 'AVAILABLE' %}selected{% endif %}>Available</option>
+      <option value="IN_PROGRESS" {% if state == 'IN_PROGRESS' %}selected{% endif %}>In progress</option>
+      <option value="COMPLETED" {% if state == 'COMPLETED' %}selected{% endif %}>Completed / no attempts left</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Find quizzes</button></div>
+</form>
 {% if rows %}
 <table class="table table-striped align-middle">
   <thead><tr><th>Quiz</th><th>Course</th><th>Time</th><th>Questions</th><th>Attempts</th><th>Status</th><th></th></tr></thead>
@@ -32,5 +56,7 @@
   {% endfor %}
   </tbody>
 </table>
+{% elif search or course_id or state %}
+<div class="alert alert-info">No quizzes match these filters. <a href="{{ url_for('quiz_bp.index') }}">Clear filters</a>.</div>
 {% else %}<div class="alert alert-info">No quizzes are available right now.</div>{% endif %}
 {% endblock %}

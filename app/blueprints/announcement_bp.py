@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 from app.services.announcement_service import AnnouncementService
 from app.utils.decorators import role_required
 from app.utils.errors import ValidationError
+from app.utils.search import normalize_search_term
 
 announcement_bp = Blueprint('announcement_bp', __name__, url_prefix='/announcements')
 
@@ -10,9 +11,16 @@ announcement_bp = Blueprint('announcement_bp', __name__, url_prefix='/announceme
 @announcement_bp.route('/')
 @login_required
 def index():
+    search = normalize_search_term(request.args.get('q', ''))
     if current_user.role == 'ADMIN':
-        return render_template('announcements.html', announcements=AnnouncementService.list_all())
-    return render_template('announcements.html', announcements=AnnouncementService.list_published())
+        status = request.args.get('status', '')
+        announcements = AnnouncementService.list_all(search, status)
+    else:
+        # A status query supplied by a Student can never reveal a draft.
+        status = ''
+        announcements = AnnouncementService.list_published(search)
+    return render_template('announcements.html', announcements=announcements,
+                           search=search, status=status)
 
 
 def form_page(announcement):

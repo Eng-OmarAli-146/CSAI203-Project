@@ -2,6 +2,23 @@
 {% block title %}My Results{% endblock %}
 {% block content %}
 <h3 class="mb-3">My Results</h3>
+<form method="get" class="row g-2 mb-3" role="search" aria-label="Filter my quiz results">
+  <div class="col-md-6">
+    <label class="visually-hidden" for="result-search">Search results</label>
+    <input id="result-search" class="form-control" type="search" name="q" maxlength="120"
+           placeholder="Quiz or course title" value="{{ search }}">
+  </div>
+  <div class="col-md-4">
+    <label class="visually-hidden" for="result-status">Attempt status</label>
+    <select id="result-status" class="form-select" name="status">
+      <option value="">All statuses</option>
+      <option value="SUBMITTED" {% if status == 'SUBMITTED' %}selected{% endif %}>Submitted</option>
+      <option value="AUTO_SUBMITTED" {% if status == 'AUTO_SUBMITTED' %}selected{% endif %}>Auto-submitted</option>
+      <option value="EXPIRED" {% if status == 'EXPIRED' %}selected{% endif %}>Expired</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Filter</button></div>
+</form>
 {% if rows %}
 <table class="table table-striped align-middle">
   <thead><tr><th>Quiz</th><th>Course</th><th>Submitted</th><th>Status</th><th>Score</th><th></th></tr></thead>
@@ -18,5 +35,6 @@
   {% endfor %}
   </tbody>
 </table>
+{% elif search or status %}<div class="alert alert-info">No results match these filters. <a href="{{ url_for('result_bp.index') }}">Clear filters</a>.</div>
 {% else %}<div class="alert alert-info">You have no results yet.</div>{% endif %}
 {% endblock %}
